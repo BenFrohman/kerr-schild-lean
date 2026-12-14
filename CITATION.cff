@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it together with the exact commit."
+title: "kerr-schild-lean: a Lean 4 formalization of the algebraic Kerr-Schild ansatz (double-null property, linear inverse, determinant)"
+type: software
+authors:
+  - family-names: Frohman
+    given-names: Benjamin Stanley
+    orcid: "https://orcid.org/0009-0006-7068-3718"
+    affiliation: "Independent Researcher, Texas, United States"
+repository-code: "https://github.com/BenFrohman/kerr-schild-lean"
+url: "https://github.com/BenFrohman/kerr-schild-lean"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-14"
+keywords:
+  - Lean 4
+  - Mathlib
+  - formal verification
+  - Kerr-Schild ansatz
+  - general relativity
+  - matrix determinant lemma
+abstract: >-
+  A Lean 4 (v4.22.0, Mathlib v4.22.0) formalization of the algebraic Kerr-Schild ansatz
+  g = eta + 2H k k over a field and a finite index type, with eta symmetric and invertible. Under
+  the explicit hypothesis that k is eta-null, it proves that k is null for g, that g^{-1} =
+  eta^{-1} - 2H k k^T exactly, that det g = det eta, and the index raising and lowering
+  consistency; it also proves that the null hypothesis is necessary for the linear inverse. The
+  concrete Minkowski metric diag(-1,1,1,1) is included. Only the algebra of the ansatz is
+  formalized; no curvature, vacuum or other physics claim is made. All theorems are
+  kernel-checked with the standard axioms only and no sorry. Prepared with AI assistance from
+  Grok; Benjamin Stanley Frohman is the sole author.
