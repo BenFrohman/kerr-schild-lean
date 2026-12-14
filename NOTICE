@@ -1,0 +1,20 @@
+kerr-schild-lean
+Copyright (c) 2026 Benjamin Stanley Frohman
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Author: Benjamin Stanley Frohman (ORCID: https://orcid.org/0009-0006-7068-3718)
+Affiliation: Independent Researcher, Texas, United States
+Repository: https://github.com/BenFrohman/kerr-schild-lean
+
+Scope: a Lean 4 formalization of the algebraic Kerr-Schild ansatz g = eta + 2H k k (double-null,
+linear inverse, determinant, index raising/lowering). eta-nullness of k is an explicit
+hypothesis. No curvature, vacuum-solution or other physics claim is made.
+
+Prepared with AI assistance from Grok. Benjamin Stanley Frohman is the sole author.
+
+If you use this work, please cite it (see CITATION.cff) together with the exact commit.
