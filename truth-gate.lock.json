@@ -4,12 +4,12 @@
   "toolchain": "leanprover/lean4:v4.22.0",
   "semantics": "TruthGate/Semantics.lean",
   "truthNamespace": "KerrSchildTruthGate",
-  "generatedAtCommit": "3f79341cf1178b4dadd1d1a1a09aef342c3f8480",
+  "generatedAtCommit": "393b9c319bc81d7679ed6b0461941812ae9696ef",
   "approval": {
     "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
     "approver": "Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)",
     "rule": "Standing rule of 2026-12-15 (4:44 PM CT): no paper waits on a separate own-words approval; a paper_claim is recorded as approved once the paper is verified to match the repo's proven Lean statements.",
-    "verifiedAgainst": "3f79341",
+    "verifiedAgainst": "393b9c3",
     "note": "The kernel certifies only that the Lean development inhabits the locked, independently transcribed statements."
   },
   "standard_axioms": [
@@ -19,7 +19,7 @@
   ],
   "paper": {
     "path": "paper/kerr-schild-preprint.tex",
-    "sha256": "1ab41fd920b1387ca923062f01851834d9938808ba4d79d75a892c90c5ea026a"
+    "sha256": "23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df"
   },
   "scope": "Principal statements of the paper (18 entries); the other theorems in the CI axiom table are helper lemmas.",
   "open": {
@@ -41,7 +41,7 @@
     "intended_correspondence",
     "_locked"
   ],
-  "transcriptionRegionSha256": "60e15ac5ee6381b741e72ec8734ff7eb41a445b4cfd7f112d56a81d61ddf870b",
+  "transcriptionRegionSha256": "bad048c1f734805c78e21a27ee32fceb9647c4c772b14d923cbe9c9af24f8300",
   "entries": [
     {
       "id": "mulVec_self",
