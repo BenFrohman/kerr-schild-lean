@@ -306,3 +306,7 @@ Paper license: CC BY 4.0. Code license: Apache-2.0 (`LICENSE`, `NOTICE`).
 Code: Apache-2.0 (see `LICENSE`, `NOTICE`). Copyright (c) 2026 Benjamin Stanley Frohman.
 Cite with `CITATION.cff` and the exact commit. Prepared with AI assistance from Grok (a writing
 and checking aid); Benjamin Stanley Frohman is the sole author and Grok is not an author.
+
+## Truth Gate
+
+The paper's principal statements are locked by an independent transcription in `TruthGate/Semantics.lean` and `truth-gate.lock.json`; see [TRUTH_GATE.md](TRUTH_GATE.md). The paper source is `paper/kerr-schild-preprint.tex` (CC BY 4.0).

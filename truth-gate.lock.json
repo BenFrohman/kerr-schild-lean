@@ -1,0 +1,281 @@
+{
+  "schema": 3,
+  "repo": "BenFrohman/kerr-schild-lean",
+  "toolchain": "leanprover/lean4:v4.22.0",
+  "semantics": "TruthGate/Semantics.lean",
+  "truthNamespace": "KerrSchildTruthGate",
+  "generatedAtCommit": "3f79341cf1178b4dadd1d1a1a09aef342c3f8480",
+  "approval": {
+    "status": "APPROVED UNDER STANDING RULE OF 2026-12-15",
+    "approver": "Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)",
+    "rule": "Standing rule of 2026-12-15 (4:44 PM CT): no paper waits on a separate own-words approval; a paper_claim is recorded as approved once the paper is verified to match the repo's proven Lean statements.",
+    "verifiedAgainst": "3f79341",
+    "note": "The kernel certifies only that the Lean development inhabits the locked, independently transcribed statements."
+  },
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "paper": {
+    "path": "paper/kerr-schild-preprint.tex",
+    "sha256": "1ab41fd920b1387ca923062f01851834d9938808ba4d79d75a892c90c5ea026a"
+  },
+  "scope": "Principal statements of the paper (18 entries); the other theorems in the CI axiom table are helper lemmas.",
+  "open": {
+    "note": "Nothing in this paper is an open problem: it formalizes the classical algebra of the Kerr-Schild ansatz; no curvature, Einstein-equation, vacuum or spacetime claim is made."
+  },
+  "sourceGlobs": [
+    "KerrSchild/*.lean"
+  ],
+  "forbidInTranscription": [
+    "formal_claim",
+    "KerrSchild",
+    "\\bkSchild\\b",
+    "\\blinearInv\\b",
+    "\\bIsNull\\b",
+    "\\blower\\b",
+    "\\braise\\b",
+    "\\bform\\b",
+    "\\bminkowski\\b",
+    "intended_correspondence",
+    "_locked"
+  ],
+  "transcriptionRegionSha256": "60e15ac5ee6381b741e72ec8734ff7eb41a445b4cfd7f112d56a81d61ddf870b",
+  "entries": [
+    {
+      "id": "mulVec_self",
+      "leanTheorem": "KerrSchild.kSchild_mulVec_self",
+      "publicTheorem": "KerrSchildTruthGate.mulVec_self_locked",
+      "status": "Proved outright, no nullness hypothesis: g k = (1 + 2 H q) eta k.",
+      "quotes": [
+        "For every `k` (no nullness assumed): `g k = (1 + 2 H η(k,k)) η k`."
+      ],
+      "paperClaimSha256": "ca940e69eb40e5d4c7773db83678ba75308fa873beac478bfb1c193923c7962f",
+      "formalClaimSha256": "ea952be91ddc7abe69e3cb53a2410003925858596946f617a43fd2de467131b6",
+      "correspondenceSha256": "dd500b3dfc2b66fdd9a11fef22ba41e3ea66a8e9e940777430ed4084d7cecc70",
+      "publicTheoremSha256": "59b152994c154c91a965f16a257af13af16a9071fcbe68ab9dc23b5a3c649e27"
+    },
+    {
+      "id": "form_self",
+      "leanTheorem": "KerrSchild.form_kSchild_self",
+      "publicTheorem": "KerrSchildTruthGate.form_self_locked",
+      "status": "Proved outright, no nullness hypothesis: g(k,k) = q (1 + 2 H q).",
+      "quotes": [
+        "For every `k` (no nullness assumed): `g(k,k) = η(k,k) (1 + 2 H η(k,k))`."
+      ],
+      "paperClaimSha256": "64e09e67bd721b4027be7f771d0177b0ccd175948c054ea32d1210edc9583f4c",
+      "formalClaimSha256": "7e031c2dbf46c93084718c48a07d7c7965a7dab9ee2d9a2785c55849c894b638",
+      "correspondenceSha256": "7f6826ea879d60dbfacbf8b0f79aebf70c4d47637049de097fc5aac65e21d2ab",
+      "publicTheoremSha256": "6245efa8a9aab8dd990a8457564134ff98a65d1c43558d0bd71329f7b5ab4610"
+    },
+    {
+      "id": "det_general",
+      "leanTheorem": "KerrSchild.det_kSchild_general",
+      "publicTheorem": "KerrSchildTruthGate.det_general_locked",
+      "status": "Proved outright: det g = det eta (1 + 2 H q) for invertible eta; symmetry of eta not needed.",
+      "quotes": [
+        "**Determinant, no nullness assumed:** `det g = det η · (1 + 2 H η(k,k))`."
+      ],
+      "paperClaimSha256": "438874b6d0fb0c90c0a5d493d69120498fafb6d92b0e6e85a6669db06dbf2d65",
+      "formalClaimSha256": "4b98ac15e3bb971e15c037f6b15f63dfb85b3350993d57d7fa2112fd09bbf2e3",
+      "correspondenceSha256": "751a2244c1f6ccd6a8a8cdd92a7aa4e3205e77b56fd6c6ef7fad19e400f6da5d",
+      "publicTheoremSha256": "38857c955f2e539d63a41c5f84309ad0746fd1a43da5fcee9936047ec536433b"
+    },
+    {
+      "id": "mul_linearInv_general",
+      "leanTheorem": "KerrSchild.kSchild_mul_linearInv_general",
+      "publicTheorem": "KerrSchildTruthGate.mul_linearInv_general_locked",
+      "status": "Proved outright: g (eta^-1 - 2 H k k^T) = 1 - 4 H^2 q kflat k^T for symmetric eta with unit determinant (no nullness).",
+      "quotes": [
+        "that is, $g\\,(\\eta^{-1}-2H\\,kk^\\top)=\\mathbf 1-4H^2q\\,k^\\flat k^\\top$."
+      ],
+      "paperClaimSha256": "5a8073a06c341078aedc2cdd2cedfa31222bced6ee50f7d1377024e9010cc7d5",
+      "formalClaimSha256": "f2f5b742b24ac84fe3505871b705a10e61b34d31d56d90cc539cd07f7dcc8706",
+      "correspondenceSha256": "c57c42f6d104a691a0dccd228ccdbda593be6881d88e493f3039aaf2a65ceca8",
+      "publicTheoremSha256": "c015be81cdef21d20dd075ec90380fe07a1eecaf21407f6fa39b6e927a702ef0"
+    },
+    {
+      "id": "isSymm",
+      "leanTheorem": "KerrSchild.kSchild_isSymm",
+      "publicTheorem": "KerrSchildTruthGate.isSymm_locked",
+      "status": "Proved outright.",
+      "quotes": [
+        "The perturbation is symmetric when `η` is: `gᵀ = g`."
+      ],
+      "paperClaimSha256": "54583c33f2dcaecb7e7e8d4a3fd95d3fa3b97f2c11054f7f1c0253d0daed0570",
+      "formalClaimSha256": "fa1e24c145c0e39a450fc7b8f36dfbe26b7139c349ad91ad73c298c7d9c98e3f",
+      "correspondenceSha256": "42940c93b125791073b35844e2884c649364ac9ea5713409317bbe9afe1fc8db",
+      "publicTheoremSha256": "0a8b54936b1cdac75a543bbaf4f33e5c3df8290a8ad448af6bdeb1ee2e2c0c1a"
+    },
+    {
+      "id": "isNull",
+      "leanTheorem": "KerrSchild.kSchild_isNull",
+      "publicTheorem": "KerrSchildTruthGate.isNull_locked",
+      "status": "Proved outright; nullness of k for eta is an explicit hypothesis.",
+      "quotes": [
+        "**Double-null (part 1).** If `k` is `η`-null, then `k` is `g`-null:"
+      ],
+      "paperClaimSha256": "f2194bcadca3458cd2111977c9e7c7ee741c7bbf1f034b4b1557672e9a862cd7",
+      "formalClaimSha256": "676d95f580a01762964067d695ba0a286396b8b8880482182024706276b13d16",
+      "correspondenceSha256": "7cae963a814cf727bc99b47cdc63d458d5bbd29101621e0d437d69f4c0933cdc",
+      "publicTheoremSha256": "45aa26d14ea4073e183694c332ecca2013aa250cea911e85b3ce7d45f55dc129"
+    },
+    {
+      "id": "double_null",
+      "leanTheorem": "KerrSchild.double_null",
+      "publicTheorem": "KerrSchildTruthGate.double_null_locked",
+      "status": "Proved outright; nullness is an explicit hypothesis.",
+      "quotes": [
+        "**Double-null (part 2).** If `k` is `η`-null, then `g(k,k) = η(k,k)`, and both vanish:"
+      ],
+      "paperClaimSha256": "661b8ae14ea217037eaf8c19810e9c2a515f9c47730bcefa233b1bf2b19442ea",
+      "formalClaimSha256": "3f92a2e733e198d0f33c07dba19aa85d61b909328e967c1dc00641d56433aea2",
+      "correspondenceSha256": "6fed4afcf271815771368b3c866d6ad69f0ed76185727c07096a597b4e6bbe66",
+      "publicTheoremSha256": "92f90c79af825ba75177f65fb0b3348c3060588ae85a60e161e80fde75ed07a7"
+    },
+    {
+      "id": "mulVec_self_of_null",
+      "leanTheorem": "KerrSchild.kSchild_mulVec_self_of_null",
+      "publicTheorem": "KerrSchildTruthGate.mulVec_self_of_null_locked",
+      "status": "Proved outright; nullness is an explicit hypothesis.",
+      "quotes": [
+        "Under `η`-nullness, `g k = η k`: lowering `k` with `g` gives the same covector as with `η`."
+      ],
+      "paperClaimSha256": "56494fda44241aa202f21e541069078d9715d385af13321e880bddc65385e31f",
+      "formalClaimSha256": "755d575ab09a70442d4293a1fc588c9162f392aaca01d7cfbbf12aeaf29866fb",
+      "correspondenceSha256": "457d850a832351d1cdf1d0ca5fc6fedec7dfdc4b7ae7b85e6677114fee4abaa0",
+      "publicTheoremSha256": "d582265bc699b9279973ac36d19acfe01263d3d67b3e1eee16ed543c565459ed"
+    },
+    {
+      "id": "mul_linearInv",
+      "leanTheorem": "KerrSchild.kSchild_mul_linearInv",
+      "publicTheorem": "KerrSchildTruthGate.mul_linearInv_locked",
+      "status": "Proved outright; symmetry, invertibility and nullness are explicit hypotheses.",
+      "quotes": [
+        "**Linear inverse (right).** Under the null hypothesis `η(k,k) = 0`:"
+      ],
+      "paperClaimSha256": "6c52126898752e722f00054b1fe3db5729a39550e811f03e74d0204b43fe976d",
+      "formalClaimSha256": "628ee707fbbf108b7394057e3ab2a2c8554c21480f94249ca58017e97c50b2bc",
+      "correspondenceSha256": "d8313fc8d3d7e27ca3a733f7423d905aab420ec420a0b95dc2c225ecfe8b2135",
+      "publicTheoremSha256": "f6bae50d7ee513ab393fac7bd0e5c17ba160e83580d186fbe225ef3dfb583404"
+    },
+    {
+      "id": "linearInv_mul",
+      "leanTheorem": "KerrSchild.linearInv_mul_kSchild",
+      "publicTheorem": "KerrSchildTruthGate.linearInv_mul_locked",
+      "status": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "**Linear inverse (left).** Under the null hypothesis:"
+      ],
+      "paperClaimSha256": "8890b8618e7be110c1a1fbcdedf7317c1a85ffde3bee9fc5fc03ba98eaf1968c",
+      "formalClaimSha256": "3a29975d5091fb5bc52b4d296fef6ce2ba4ad374f6c18358414fdeac3f3763a8",
+      "correspondenceSha256": "492c56261201f1498d1e0a7bda798347ca3c0a9f2a0422a3875a1d1899957a65",
+      "publicTheoremSha256": "78d4a0247a8ed689ae6935d57c76aa990765ee582cd2caecc43d7421aec198eb"
+    },
+    {
+      "id": "inv_exact",
+      "leanTheorem": "KerrSchild.kSchild_inv",
+      "publicTheorem": "KerrSchildTruthGate.inv_exact_locked",
+      "status": "Proved outright: the inverse of g is exactly eta^-1 - 2 H k k^T; explicit hypotheses.",
+      "quotes": [
+        "**Linear inverse, stated with `Matrix.inv`.** Under the null hypothesis:"
+      ],
+      "paperClaimSha256": "a1a5ea5b42f7183739e1805d18d904bd8be0ce54dea96557dba5a99591146b27",
+      "formalClaimSha256": "c4aae6234564504f10d1e02dc983d0b91fe05f640736dde1e79dade3b4830e27",
+      "correspondenceSha256": "51754fe489a31161b59b072575ea24f2f5ace90b78761cd931aefca97de104ef",
+      "publicTheoremSha256": "15abfbbeb092fd98540cd5089396bb7df4e52cf152227d0306be31b152235429"
+    },
+    {
+      "id": "det_null",
+      "leanTheorem": "KerrSchild.det_kSchild",
+      "publicTheorem": "KerrSchildTruthGate.det_null_locked",
+      "status": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "**`det g = det η`.** Under the null hypothesis `η(k,k) = 0`, the Kerr-Schild metric has the"
+      ],
+      "paperClaimSha256": "ff45fa4803eaff0a540a22c8cbd08fdb213d618c72df485b5ac8bebeb7445d18",
+      "formalClaimSha256": "58ea5f6b9b43a64057673781dd6fd9ddace3f8d72498ff86e4b860add18e2cf7",
+      "correspondenceSha256": "03f1e24798d61c994a5b485ec08794a5e76c6cec4b866b9a71bae9911ca19985",
+      "publicTheoremSha256": "20203035661973fa6b7b9556adaba4722f7b88d79a37e80814258c6cf46a0141"
+    },
+    {
+      "id": "necessity",
+      "leanTheorem": "KerrSchild.kSchild_mul_linearInv_iff",
+      "publicTheorem": "KerrSchildTruthGate.necessity_locked",
+      "status": "Proved outright: nullness is necessary, not only sufficient, for the linear inverse (2 invertible, H nonzero).",
+      "quotes": [
+        "**The null hypothesis is necessary.** For `H ≠ 0` (and `2 ≠ 0` in `F`), the formula"
+      ],
+      "paperClaimSha256": "473be7fd8ec16f6191490f693d6daec2ef44ee6eb1ed24c21d6c8479f741d4b9",
+      "formalClaimSha256": "b8cdb5bb32131eded9a2ef6a18bcea75e481d69a89c1a905f873eeae3d7a4802",
+      "correspondenceSha256": "936479ab344d54081d221eaa8b0ace0de202862330bf31b358c1a74d5b154a23",
+      "publicTheoremSha256": "56487c12021501ed1e7190fed7ae10ad1d3e5330d4240d2710364cc9bd510e47"
+    },
+    {
+      "id": "raise_kSchild",
+      "leanTheorem": "KerrSchild.raise_kSchild",
+      "publicTheorem": "KerrSchildTruthGate.raise_kSchild_locked",
+      "status": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "**Raising an arbitrary covector with `g⁻¹`:** `g^{μν} α_ν = η^{μν} α_ν - 2 H k^μ (k^ν α_ν)`."
+      ],
+      "paperClaimSha256": "1a5d1c0df1cfe9652910f94ca08b02bfaa9807edf5744ff0bea8c7025ba69fbd",
+      "formalClaimSha256": "6b9cb738cd0f6fb59488cdd3b95d3f34c23f4e93a37d823f309d6040170e1c8c",
+      "correspondenceSha256": "acfdcd38516adf68c870224d1be5b4c93097264d34aa50bb639453fea63b4f71",
+      "publicTheoremSha256": "548604bcbb3e1a2cb06d95983d11ee5568a0956ce8aeb473de6bd07a86aa3810"
+    },
+    {
+      "id": "raise_kSchild_lower",
+      "leanTheorem": "KerrSchild.raise_kSchild_lower",
+      "publicTheorem": "KerrSchildTruthGate.raise_kSchild_lower_locked",
+      "status": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "**Index raising agrees: `g⁻¹ k♭ = k`.** With `k_μ = (η k)_μ` and the null hypothesis,"
+      ],
+      "paperClaimSha256": "18cf2271e2544ab583de68915e90c7da5f5fb91abf13029bdbe407795136a485",
+      "formalClaimSha256": "f482c5edff756683fa4ee73a71d289c2cd7241626c1205002bad0838f9d458f4",
+      "correspondenceSha256": "bf12a6fab0b8a0c79ce8b76e5f7ec0aea67e8286d55ce3f539fa29c1875c1334",
+      "publicTheoremSha256": "3ce5fcf12eba3c0819143127ff0f31ae512510dc01ff611c25f848e7e3e85dfa"
+    },
+    {
+      "id": "mink_inv",
+      "leanTheorem": "KerrSchild.minkowski_kSchild_inv",
+      "publicTheorem": "KerrSchildTruthGate.mink_inv_locked",
+      "status": "Proved outright for the Minkowski metric diag(-1,1,1,1) over the reals.",
+      "quotes": [
+        "**Minkowski, linear inverse:** `(η + 2 H k♭ k♭ᵀ)⁻¹ = η - 2 H k kᵀ` (here `η⁻¹ = η`)."
+      ],
+      "paperClaimSha256": "8cf0d96deb5c9c9b94a0d4ecd154b3ddb2fc2694cba3538d16a0c8d6bfbb50ff",
+      "formalClaimSha256": "b21a1bf76d35351da7e5dfa4fa9d81cf8813c1fefe0d40ad1591bdfd627f5631",
+      "correspondenceSha256": "18efeeadfed8318d22dd08f261072259f7e0a5d9f9b1d20fdf2216bc9ffc48dd",
+      "publicTheoremSha256": "0669d1cedd0e291ce05751b868a03adc23b894b9046491c00548e397d242b7ea"
+    },
+    {
+      "id": "mink_det",
+      "leanTheorem": "KerrSchild.minkowski_kSchild_det",
+      "publicTheorem": "KerrSchildTruthGate.mink_det_locked",
+      "status": "Proved outright for the Minkowski metric over the reals.",
+      "quotes": [
+        "**Minkowski, determinant:** `det g = det η = -1`."
+      ],
+      "paperClaimSha256": "8e8e2c0658530a181a962e659889c2c3074bb75f71293daf035f557044d8cfe1",
+      "formalClaimSha256": "f1d173aa0e0da543f12850235a0cd0f3f800b810a9baca93187f6aaeecae02a6",
+      "correspondenceSha256": "9e6948fa0aa2eb4bb0b08fc0a07ad59d827e66008882f716dc54cce8d239917b",
+      "publicTheoremSha256": "59d6a6465d5873c05ede994a457926d2faeec0f54ddc11fb2711e246f9617728"
+    },
+    {
+      "id": "mink_null",
+      "leanTheorem": "KerrSchild.minkowski_isNull_iff",
+      "publicTheorem": "KerrSchildTruthGate.mink_null_locked",
+      "status": "Proved outright.",
+      "quotes": [
+        "Nullness for Minkowski: `-k₀² + k₁² + k₂² + k₃² = 0`."
+      ],
+      "paperClaimSha256": "d1a60aed1a021edeb23403c0eed9bcc855f69c2aff84123fce6e4359f1bc2f1d",
+      "formalClaimSha256": "4f97e1dd398cb89281f7f8047c339d21b8b34323f981fc4ffa808d2ac341ebdc",
+      "correspondenceSha256": "0726bf3c4928ec429e7ab78a25bc4aae12f48e82d7725f6abd10839a52ca568b",
+      "publicTheoremSha256": "232ffd013d7bad08aae4cbbee91fc57d4da4fd11b56322d5790a80742e0b7b09"
+    }
+  ]
+}
