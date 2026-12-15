@@ -7,6 +7,8 @@
 [![sorry](https://img.shields.io/badge/sorry-0-brightgreen)](scripts/check-banned.sh)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-a6ce39)](https://orcid.org/0009-0006-7068-3718)
+[![DOI (reserved)](https://img.shields.io/badge/DOI%20(reserved)-10.5281%2Fzenodo.25222824-blue.svg)](https://doi.org/10.5281/zenodo.25222824)
+[![Paper: CC BY 4.0](https://img.shields.io/badge/paper-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
 A Lean 4 + Mathlib formalization of the **algebraic** structure of the Kerr-Schild ansatz
 `g_{μν} = η_{μν} + 2 H k_μ k_ν`: the double-null property, the exactly linear inverse
@@ -285,6 +287,19 @@ lake env lean PrintAxioms.lean
 | `KerrSchild/Determinant.lean` | `det g` via the matrix determinant lemma |
 | `KerrSchild/Index.lean` | raising / lowering consistency, bilinear forms |
 | `KerrSchild/Minkowski.lean` | concrete `diag(-1,1,1,1)` and specialised theorems |
+
+## Preprint and Zenodo DOI
+
+Preprint: Benjamin Stanley Frohman, *The Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of the Double-Null Property, the Exactly Linear Inverse and det g = det eta*,
+Zenodo DOI [10.5281/zenodo.25222824](https://doi.org/10.5281/zenodo.25222824). **The DOI is reserved and the record is forthcoming; it is not yet
+published.**
+
+The preprint describes the verified build at commit `ecde80f`
+(`ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74`), certified by CI run [49411992396](https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49411992396)
+(artifact `16819076790`), with 46 kernel-checked theorems, standard axioms only and 0 sorry.
+Later commits that change only documentation do not change that verified build.
+
+Paper license: CC BY 4.0. Code license: Apache-2.0 (`LICENSE`, `NOTICE`).
 
 ## License, attribution, AI disclosure
 
