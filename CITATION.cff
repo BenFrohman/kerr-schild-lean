@@ -29,3 +29,19 @@ abstract: >-
   formalized; no curvature, vacuum or other physics claim is made. All theorems are
   kernel-checked with the standard axioms only and no sorry. Prepared with AI assistance from
   Grok; Benjamin Stanley Frohman is the sole author.
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25222824"
+    description: "Reserved Zenodo DOI of the preprint (record forthcoming, not yet published); it describes the verified build at commit ecde80f (ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74)"
+preferred-citation:
+  type: unpublished
+  title: "The Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of the Double-Null Property, the Exactly Linear Inverse and det g = det eta"
+  authors:
+    - family-names: Frohman
+      given-names: Benjamin Stanley
+      orcid: "https://orcid.org/0009-0006-7068-3718"
+      affiliation: "Independent Researcher, Texas, United States"
+  year: 2026
+  doi: "10.5281/zenodo.25222824"
+  url: "https://doi.org/10.5281/zenodo.25222824"
+  notes: "Preprint. The Zenodo DOI is reserved and the record is forthcoming; it is not yet published. It cites the verified build at commit ecde80f (ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74). Paper licensed under CC BY 4.0."

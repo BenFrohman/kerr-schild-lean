@@ -18,3 +18,8 @@ hypothesis. No curvature, vacuum-solution or other physics claim is made.
 Prepared with AI assistance from Grok. Benjamin Stanley Frohman is the sole author.
 
 If you use this work, please cite it (see CITATION.cff) together with the exact commit.
+
+Preprint: The Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of the Double-Null Property, the Exactly Linear Inverse and det g = det eta
+Zenodo DOI: 10.5281/zenodo.25222824 (reserved; record forthcoming, not yet published)
+Preprint describes the verified build at commit ecde80f (ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74).
+Paper license: Creative Commons Attribution 4.0 International (CC BY 4.0).
