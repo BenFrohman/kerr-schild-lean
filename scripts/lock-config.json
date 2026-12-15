@@ -1,0 +1,173 @@
+{
+  "repo": "BenFrohman/kerr-schild-lean",
+  "ns": "KerrSchild",
+  "truthNs": "KerrSchildTruthGate",
+  "semantics": "TruthGate/Semantics.lean",
+  "paper": "paper/kerr-schild-preprint.tex",
+  "sourceGlobs": [
+    "KerrSchild/*.lean"
+  ],
+  "forbid": [
+    "formal_claim",
+    "KerrSchild",
+    "\\bkSchild\\b",
+    "\\blinearInv\\b",
+    "\\bIsNull\\b",
+    "\\blower\\b",
+    "\\braise\\b",
+    "\\bform\\b",
+    "\\bminkowski\\b",
+    "intended_correspondence",
+    "_locked"
+  ],
+  "scope": "Principal statements of the paper (18 entries); the other theorems in the CI axiom table are helper lemmas.",
+  "open": {
+    "note": "Nothing in this paper is an open problem: it formalizes the classical algebra of the Kerr-Schild ansatz; no curvature, Einstein-equation, vacuum or spacetime claim is made."
+  },
+  "entries": [
+    {
+      "id": "mulVec_self",
+      "lean": "KerrSchild.kSchild_mulVec_self",
+      "note": "Proved outright, no nullness hypothesis: g k = (1 + 2 H q) eta k.",
+      "quotes": [
+        "For every `k` (no nullness assumed): `g k = (1 + 2 H η(k,k)) η k`."
+      ]
+    },
+    {
+      "id": "form_self",
+      "lean": "KerrSchild.form_kSchild_self",
+      "note": "Proved outright, no nullness hypothesis: g(k,k) = q (1 + 2 H q).",
+      "quotes": [
+        "For every `k` (no nullness assumed): `g(k,k) = η(k,k) (1 + 2 H η(k,k))`."
+      ]
+    },
+    {
+      "id": "det_general",
+      "lean": "KerrSchild.det_kSchild_general",
+      "note": "Proved outright: det g = det eta (1 + 2 H q) for invertible eta; symmetry of eta not needed.",
+      "quotes": [
+        "**Determinant, no nullness assumed:** `det g = det η · (1 + 2 H η(k,k))`."
+      ]
+    },
+    {
+      "id": "mul_linearInv_general",
+      "lean": "KerrSchild.kSchild_mul_linearInv_general",
+      "note": "Proved outright: g (eta^-1 - 2 H k k^T) = 1 - 4 H^2 q kflat k^T for symmetric eta with unit determinant (no nullness).",
+      "quotes": [
+        "that is, $g\\,(\\eta^{-1}-2H\\,kk^\\top)=\\mathbf 1-4H^2q\\,k^\\flat k^\\top$."
+      ]
+    },
+    {
+      "id": "isSymm",
+      "lean": "KerrSchild.kSchild_isSymm",
+      "note": "Proved outright.",
+      "quotes": [
+        "The perturbation is symmetric when `η` is: `gᵀ = g`."
+      ]
+    },
+    {
+      "id": "isNull",
+      "lean": "KerrSchild.kSchild_isNull",
+      "note": "Proved outright; nullness of k for eta is an explicit hypothesis.",
+      "quotes": [
+        "**Double-null (part 1).** If `k` is `η`-null, then `k` is `g`-null:"
+      ]
+    },
+    {
+      "id": "double_null",
+      "lean": "KerrSchild.double_null",
+      "note": "Proved outright; nullness is an explicit hypothesis.",
+      "quotes": [
+        "**Double-null (part 2).** If `k` is `η`-null, then `g(k,k) = η(k,k)`, and both vanish:"
+      ]
+    },
+    {
+      "id": "mulVec_self_of_null",
+      "lean": "KerrSchild.kSchild_mulVec_self_of_null",
+      "note": "Proved outright; nullness is an explicit hypothesis.",
+      "quotes": [
+        "Under `η`-nullness, `g k = η k`: lowering `k` with `g` gives the same covector as with `η`."
+      ]
+    },
+    {
+      "id": "mul_linearInv",
+      "lean": "KerrSchild.kSchild_mul_linearInv",
+      "note": "Proved outright; symmetry, invertibility and nullness are explicit hypotheses.",
+      "quotes": [
+        "**Linear inverse (right).** Under the null hypothesis `η(k,k) = 0`:"
+      ]
+    },
+    {
+      "id": "linearInv_mul",
+      "lean": "KerrSchild.linearInv_mul_kSchild",
+      "note": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "**Linear inverse (left).** Under the null hypothesis:"
+      ]
+    },
+    {
+      "id": "inv_exact",
+      "lean": "KerrSchild.kSchild_inv",
+      "note": "Proved outright: the inverse of g is exactly eta^-1 - 2 H k k^T; explicit hypotheses.",
+      "quotes": [
+        "**Linear inverse, stated with `Matrix.inv`.** Under the null hypothesis:"
+      ]
+    },
+    {
+      "id": "det_null",
+      "lean": "KerrSchild.det_kSchild",
+      "note": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "**`det g = det η`.** Under the null hypothesis `η(k,k) = 0`, the Kerr-Schild metric has the"
+      ]
+    },
+    {
+      "id": "necessity",
+      "lean": "KerrSchild.kSchild_mul_linearInv_iff",
+      "note": "Proved outright: nullness is necessary, not only sufficient, for the linear inverse (2 invertible, H nonzero).",
+      "quotes": [
+        "**The null hypothesis is necessary.** For `H ≠ 0` (and `2 ≠ 0` in `F`), the formula"
+      ]
+    },
+    {
+      "id": "raise_kSchild",
+      "lean": "KerrSchild.raise_kSchild",
+      "note": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "**Raising an arbitrary covector with `g⁻¹`:** `g^{μν} α_ν = η^{μν} α_ν - 2 H k^μ (k^ν α_ν)`."
+      ]
+    },
+    {
+      "id": "raise_kSchild_lower",
+      "lean": "KerrSchild.raise_kSchild_lower",
+      "note": "Proved outright; explicit hypotheses.",
+      "quotes": [
+        "**Index raising agrees: `g⁻¹ k♭ = k`.** With `k_μ = (η k)_μ` and the null hypothesis,"
+      ]
+    },
+    {
+      "id": "mink_inv",
+      "lean": "KerrSchild.minkowski_kSchild_inv",
+      "note": "Proved outright for the Minkowski metric diag(-1,1,1,1) over the reals.",
+      "quotes": [
+        "**Minkowski, linear inverse:** `(η + 2 H k♭ k♭ᵀ)⁻¹ = η - 2 H k kᵀ` (here `η⁻¹ = η`)."
+      ]
+    },
+    {
+      "id": "mink_det",
+      "lean": "KerrSchild.minkowski_kSchild_det",
+      "note": "Proved outright for the Minkowski metric over the reals.",
+      "quotes": [
+        "**Minkowski, determinant:** `det g = det η = -1`."
+      ]
+    },
+    {
+      "id": "mink_null",
+      "lean": "KerrSchild.minkowski_isNull_iff",
+      "note": "Proved outright.",
+      "quotes": [
+        "Nullness for Minkowski: `-k₀² + k₁² + k₂² + k₃² = 0`."
+      ]
+    }
+  ]
+}

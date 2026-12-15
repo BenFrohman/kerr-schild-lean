@@ -1,0 +1,1010 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fvextra}
+\usepackage{longtable,booktabs,array}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{newunicodechar}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\newfontfamily\leanfont{DejaVu Sans Mono}[Scale=0.80]
+\newunicodechar{⬝}{\raisebox{0.25ex}{\ensuremath{\scriptscriptstyle\blacksquare}}}
+\fvset{formatcom=\leanfont,breaklines=true,frame=single,framesep=2mm,rulecolor=\color{black!30},tabsize=2}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\zenodoDOI}{10.5281/zenodo.25222824}
+
+\title{The Kerr--Schild Ansatz over an Arbitrary Field:\\
+A Kernel-Certified Lean~4 Formalization of the\\
+Double-Null Property, the Exactly Linear Inverse\\
+and $\det g=\det\eta$}
+\author{Benjamin Stanley Frohman\\[2pt]
+\small Independent Researcher, Texas, United States\\
+\small ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}}
+\date{December 14, 2026}
+
+\begin{document}
+\sloppy\emergencystretch=3em
+\maketitle
+
+\begin{abstract}
+The Kerr--Schild ansatz writes a metric as $g_{\mu\nu}=\eta_{\mu\nu}+2H\,k_\mu k_\nu$ with $k_\mu=\eta_{\mu\nu}k^\nu$ and a vector $k$ that is null for the background metric $\eta$. Its algebra is classical: $k$ is then null for $g$ as well, the inverse is exactly linear, $g^{\mu\nu}=\eta^{\mu\nu}-2H\,k^\mu k^\nu$, and $\det g=\det\eta$. We present a Lean~4 formalization, built on Mathlib, of exactly this algebra, \emph{over an arbitrary field $F$ and an arbitrary finite index type}, with $\eta$ symmetric (\lean{hη : η.IsSymm}) and invertible (\lean{hdet : IsUnit η.det}) wherever a theorem needs it. Nullness of $k$ is an explicit hypothesis \lean{IsNull η k}, taken as a theorem argument and not built into any definition. The build proves, with zero \lean{sorry} and only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, 46 kernel-checked theorems. Under nullness they give the double-null property (\lean{double\_null}), the exact linear inverse (\lean{kSchild\_inv}), $\det g=\det\eta$ (\lean{det\_kSchild}), and the consistency of index raising and lowering. Without any hypothesis on $k$ they give the exact deformed identities $g(k,k)=\eta(k,k)\bigl(1+2H\eta(k,k)\bigr)$ (\lean{form\_kSchild\_self}) and $\det g=\det\eta\,\bigl(1+2H\eta(k,k)\bigr)$ (\lean{det\_kSchild\_general}). For $H\neq0$ and $2\neq0$ they prove that the linear formula is a right inverse of $g$ \emph{if and only if} $\eta(k,k)=0$ (\lean{kSchild\_mul\_linearInv\_iff}), so the null hypothesis is necessary, not merely sufficient. A concrete Minkowski instance $\eta=\operatorname{diag}(-1,1,1,1)$ over $\mathbb{R}$ is included, with $\eta^{-1}=\eta$ and $\det\eta=-1$. The development is pinned to Lean v4.22.0 and Mathlib v4.22.0 (commit \lean{79e94a0}) at repository commit \lean{ecde80f}, with a green continuous-integration run, a CI-generated axiom table and a \lean{lean4checker} kernel replay of all 7 modules. This is a formalization of a classical result; it makes no curvature, vacuum-Einstein or Taub--NUT claim.
+\end{abstract}
+
+\section{Introduction}
+
+\paragraph{The ansatz.} Kerr and Schild~\cite{KS1965,KS1965b} introduced metrics of the form $g_{\mu\nu}=\eta_{\mu\nu}+2H\,k_\mu k_\nu$, where $\eta$ is a fixed (flat) background metric, $H$ is a scalar function and $k$ is a null vector field, in the work in which the Kerr solution was originally obtained. The ansatz and its geometry are treated in G\"urses and G\"ursey~\cite{GG1975} and in Chapter~32 (\textquotedblleft Kerr--Schild metrics\textquotedblright) of the standard reference by Stephani, Kramer, MacCallum, Hoenselaers and Herlt~\cite{Stephani2003}. Its algebraic core, which is all that this paper is about, is elementary linear algebra at a point: with $q=\eta(k,k)$ and $k^\flat=\eta k$,
+\[
+g=\eta+2H\,k^\flat (k^\flat)^{\!\top},\qquad
+g\,k=(1+2Hq)\,k^\flat,\qquad
+\det g=\det\eta\,(1+2Hq),\qquad
+g\,\bigl(\eta^{-1}-2H\,kk^{\top}\bigr)=\mathbf 1-4H^2q\,k^\flat k^{\top}.
+\]
+Under the hypothesis $q=0$ these give three classical facts: $g(k,k)=\eta(k,k)=0$, $g^{-1}=\eta^{-1}-2H\,kk^\top$ exactly, and $\det g=\det\eta$.
+
+\paragraph{Contribution.} This paper describes a Lean~4~\cite{Lean4} development, built on Mathlib~\cite{Mathlib2020}, that
+\begin{enumerate}
+\item states the ansatz over an arbitrary field $F$ and an arbitrary finite index type (Section~\ref{sec:setting}), with symmetry and invertibility of $\eta$ and nullness of $k$ as \emph{explicit named hypotheses} of the theorems that need them;
+\item proves the double-null property, the exact linear inverse, $\det g=\det\eta$ and the consistency of index raising and lowering under that nullness hypothesis (Sections~\ref{sec:null}--\ref{sec:index});
+\item proves the corresponding exact identities when no nullness is assumed, and proves that the nullness hypothesis is \emph{necessary} for the linear inverse (Sections~\ref{sec:general} and~\ref{sec:necessity});
+\item gives a concrete Minkowski instance over $\mathbb{R}$ (Section~\ref{sec:mink});
+\item is verified by continuous integration: a clean \lean{lake build}, a scan for \lean{sorry}, \lean{admit}, \lean{native\_decide} and axiom declarations, a CI-generated \lean{\#print axioms} table, a nullness gate, and a \lean{lean4checker} kernel replay (Section~\ref{sec:verif}).
+\end{enumerate}
+
+\paragraph{What this paper does not claim.} It formalizes a \emph{classical} result; no new physics or new mathematics is claimed. It makes no statement about curvature, the Riemann or Ricci tensor, the Einstein equations, vacuum solutions, or any particular spacetime. In particular, Taub--NUT geometry is mentioned only as background (Section~\ref{sec:limits}): Lorentzian Taub--NUT is generally understood to admit a \emph{double} Kerr--Schild form~\cite{DHMP2024}, which involves two null directions and is outside the scope of this formalization. Nothing about Taub--NUT, or about any other spacetime, is formalized, claimed or checked here.
+
+\section{The formal setting}\label{sec:setting}
+
+All declarations live in the Lean namespace \lean{KerrSchild}. Lean code below is quoted verbatim from the source files at commit \nolinkurl{ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74}, with file names and line numbers; for theorems we quote the statement (with its docstring and any \lean{omit} line) up to, but not including, the proof (\lean{:=}). The extraction was done mechanically.
+
+Throughout, $F$ is a field, $n$ is a finite index type with dimension \lean{Fintype.card n}, \lean{η : Matrix n n F} is the background metric, \lean{H : F} a scalar and \lean{k : n → F} a vector with components $k^\mu$. The relevant \lean{variable} declarations are \lean{\{n : Type*\} [Fintype n] \{F : Type*\} [Field F]} (\lean{Defs.lean}, line~34), with \lean{[DecidableEq n]} added where a matrix inverse is used. Definitions (\lean{KerrSchild/Defs.lean}, lines 34--61):
+\begin{Verbatim}
+variable {n : Type*} [Fintype n] {F : Type*} [Field F]
+
+/-- Index lowering with the metric `η`: `v_μ = η_{μν} v^ν`. -/
+def lower (η : Matrix n n F) (v : n → F) : n → F := η *ᵥ v
+
+/-- The bilinear form of the metric `η`: `η(v, w) = η_{μν} v^μ w^ν = vᵀ η w`. -/
+def form (η : Matrix n n F) (v w : n → F) : F := v ⬝ᵥ (η *ᵥ w)
+
+/-- The vector `k` is null for `η`: `η_{μν} k^μ k^ν = 0`.
+This is an assumption of the Kerr-Schild ansatz; the theorems below take it as an explicit
+hypothesis wherever it is needed. -/
+def IsNull (η : Matrix n n F) (k : n → F) : Prop := form η k k = 0
+
+/-- The Kerr-Schild metric `g_{μν} = η_{μν} + 2 H k_μ k_ν`, where `k_μ = (η k)_μ` is the
+covector obtained by lowering the vector `k` with `η`. -/
+def kSchild (η : Matrix n n F) (H : F) (k : n → F) : Matrix n n F :=
+  η + (2 * H) • vecMulVec (lower η k) (lower η k)
+
+section Inverse
+
+variable [DecidableEq n]
+
+/-- Index raising with the metric `η`: `w^μ = η^{μν} w_ν`, using the matrix inverse `η⁻¹`. -/
+noncomputable def raise (η : Matrix n n F) (w : n → F) : n → F := η⁻¹ *ᵥ w
+
+/-- The candidate linear inverse `η^{μν} - 2 H k^μ k^ν` of the Kerr-Schild metric. -/
+noncomputable def linearInv (η : Matrix n n F) (H : F) (k : n → F) : Matrix n n F :=
+  η⁻¹ - (2 * H) • vecMulVec k k
+\end{Verbatim}
+
+So \lean{lower η v} is $v_\mu=\eta_{\mu\nu}v^\nu$, \lean{raise η w} is $w^\mu=\eta^{\mu\nu}w_\nu$, \lean{form η v w} is $\eta(v,w)=v^\top\eta w$, and \lean{kSchild η H k} is $g=\eta+2H\,k^\flat k^{\flat\top}$ with $k^\flat=\eta k$. (Written out, \lean{kSchild η H k = η + (2*H) • vecMulVec (η *ᵥ k) (η *ᵥ k)}; this is the same matrix as the displayed definition, since \lean{lower η k} is by definition \lean{η *ᵥ k}. Likewise \lean{IsNull η k} unfolds to \lean{k ⬝ᵥ (η *ᵥ k) = 0}, since \lean{form η k k} is by definition \lean{k ⬝ᵥ (η *ᵥ k)}.)
+
+\paragraph{Hypotheses.} Each hypothesis occurs as an explicit theorem argument and never inside a definition:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean name & Meaning \\
+\midrule
+\lean{hη} & \lean{η.IsSymm}, i.e.\ $\eta^\top=\eta$ \\
+\lean{hdet} & \lean{IsUnit η.det}, i.e.\ $\det\eta$ is invertible in $F$ \\
+\lean{hk} & \lean{IsNull η k}, i.e.\ $\eta(k,k)=k^\top\eta k=0$ \\
+\lean{h2}, \lean{hH} & \lean{(2 : F) ≠ 0} and \lean{H ≠ 0} (only for the necessity theorem) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The nullness hypothesis \lean{IsNull η k} is a hypothesis of the ansatz and is never concluded from nothing. It appears as a conclusion only in \lean{kSchild\_isNull} (from \lean{IsNull η k} it follows that $k$ is null for $g$), in the biconditional \lean{kSchild\_mul\_linearInv\_iff}, and in two Minkowski statements (\lean{minkowski\_isNull\_iff} and \lean{nullExample\_isNull}).
+
+\section{Results without any nullness hypothesis}\label{sec:general}
+
+Write $q=\eta(k,k)$. For every field, every finite index type, every $\eta$, $H$, $k$:
+\paragraph{\texttt{kSchild\_mulVec}} (\texttt{Basic.lean}, line 40; explicit hypotheses: none)
+\begin{Verbatim}
+/-- The action of `g` on an arbitrary vector: `g v = η v + 2 H (k♭ · v) k♭`. -/
+theorem kSchild_mulVec (η : Matrix n n F) (H : F) (k v : n → F) :
+    kSchild η H k *ᵥ v = η *ᵥ v + (2 * H * (lower η k ⬝ᵥ v)) • lower η k
+\end{Verbatim}
+
+\paragraph{\texttt{kSchild\_mulVec\_self}} (\texttt{Basic.lean}, line 52; explicit hypotheses: none)
+\begin{Verbatim}
+/-- For every `k` (no nullness assumed): `g k = (1 + 2 H η(k,k)) η k`. -/
+theorem kSchild_mulVec_self (η : Matrix n n F) (H : F) (k : n → F) :
+    kSchild η H k *ᵥ k = (1 + 2 * H * form η k k) • lower η k
+\end{Verbatim}
+
+\paragraph{\texttt{form\_kSchild\_self}} (\texttt{Basic.lean}, line 58; explicit hypotheses: none)
+\begin{Verbatim}
+/-- For every `k` (no nullness assumed): `g(k,k) = η(k,k) (1 + 2 H η(k,k))`. -/
+theorem form_kSchild_self (η : Matrix n n F) (H : F) (k : n → F) :
+    form (kSchild η H k) k k = form η k k * (1 + 2 * H * form η k k)
+\end{Verbatim}
+
+In words, $g\,k=(1+2Hq)\,\eta k$ and $g(k,k)=q\,(1+2Hq)$, with no hypothesis at all. For the determinant only invertibility of $\eta$ is needed (symmetry is not):
+\paragraph{\texttt{det\_kSchild\_general}} (\texttt{Determinant.lean}, line 28; explicit hypotheses: \texttt{hdet})
+\begin{Verbatim}
+/-- **Determinant, no nullness assumed:** `det g = det η · (1 + 2 H η(k,k))`. -/
+theorem det_kSchild_general (η : Matrix n n F) (H : F) (k : n → F) (hdet : IsUnit η.det) :
+    (kSchild η H k).det = η.det * (1 + 2 * H * form η k k)
+\end{Verbatim}
+
+that is, $\det g=\det\eta\,(1+2Hq)$. Its proof applies Mathlib's matrix determinant lemma \lean{Matrix.det\_add\_replicateCol\_mul\_replicateRow} (invoked at \lean{Determinant.lean}, line~34). Finally, for symmetric invertible $\eta$ the exact product with the candidate inverse is:
+\paragraph{\texttt{kSchild\_mul\_linearInv\_general}} (\texttt{Inverse.lean}, line 55; explicit hypotheses: \texttt{hη}, \texttt{hdet})
+\begin{Verbatim}
+/-- **The exact product** `g * (η⁻¹ - 2 H k kᵀ) = 1 - 4 H² η(k,k) (k♭ kᵀ)`, with no nullness
+assumption; `η` symmetric with unit determinant. -/
+theorem kSchild_mul_linearInv_general (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) :
+    kSchild η H k * linearInv η H k
+      = 1 - ((2 * H) * (2 * H) * form η k k) • vecMulVec (lower η k) k
+\end{Verbatim}
+
+that is, $g\,(\eta^{-1}-2H\,kk^\top)=\mathbf 1-4H^2q\,k^\flat k^\top$. The correction term is proportional to $q=\eta(k,k)$; this is the exact algebraic reason the null hypothesis is needed. Symmetry of $g$ itself holds whenever $\eta$ is symmetric:
+\paragraph{\texttt{kSchild\_isSymm}} (\texttt{Basic.lean}, line 89; explicit hypotheses: \texttt{hη})
+\begin{Verbatim}
+/-- The perturbation is symmetric when `η` is: `gᵀ = g`. -/
+theorem kSchild_isSymm (η : Matrix n n F) (H : F) (k : n → F) (hη : η.IsSymm) :
+    (kSchild η H k).IsSymm
+\end{Verbatim}
+
+
+\section{The double-null property}\label{sec:null}
+The following theorems take \lean{hk : IsNull η k} as an explicit argument. No symmetry or invertibility of $\eta$ is needed.
+\paragraph{\texttt{double\_null}} (\texttt{Basic.lean}, line 74; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- **Double-null (part 2).** If `k` is `η`-null, then `g(k,k) = η(k,k)`, and both vanish:
+`g_{μν} k^μ k^ν = η_{μν} k^μ k^ν = 0`. -/
+theorem double_null (η : Matrix n n F) (H : F) (k : n → F) (hk : IsNull η k) :
+    form (kSchild η H k) k k = form η k k ∧ form η k k = 0
+\end{Verbatim}
+
+\paragraph{\texttt{kSchild\_isNull}} (\texttt{Basic.lean}, line 66; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- **Double-null (part 1).** If `k` is `η`-null, then `k` is `g`-null:
+`g_{μν} k^μ k^ν = 0`. The hypothesis `IsNull η k` is an assumption of the ansatz. -/
+theorem kSchild_isNull (η : Matrix n n F) (H : F) (k : n → F) (hk : IsNull η k) :
+    IsNull (kSchild η H k) k
+\end{Verbatim}
+
+\paragraph{\texttt{kSchild\_mulVec\_self\_of\_null}} (\texttt{Basic.lean}, line 81; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- Under `η`-nullness, `g k = η k`: lowering `k` with `g` gives the same covector as with `η`. -/
+theorem kSchild_mulVec_self_of_null (η : Matrix n n F) (H : F) (k : n → F) (hk : IsNull η k) :
+    kSchild η H k *ᵥ k = η *ᵥ k
+\end{Verbatim}
+
+So if $k$ is $\eta$-null then it is $g$-null, $g(k,k)=\eta(k,k)=0$, and $g\,k=\eta\,k$: lowering $k$ with $g$ or with $\eta$ gives the same covector $k_\mu$.
+
+\section{The exactly linear inverse and the determinant}\label{sec:inverse}
+Under symmetry and invertibility of $\eta$ and the nullness hypothesis, the linear formula is a two-sided inverse, and $g$ is invertible:
+\paragraph{\texttt{kSchild\_mul\_linearInv}} (\texttt{Inverse.lean}, line 73; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Linear inverse (right).** Under the null hypothesis `η(k,k) = 0`:
+`(η + 2 H k♭ k♭ᵀ) * (η⁻¹ - 2 H k kᵀ) = 1`. -/
+theorem kSchild_mul_linearInv (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) :
+    kSchild η H k * linearInv η H k = 1
+\end{Verbatim}
+
+\paragraph{\texttt{linearInv\_mul\_kSchild}} (\texttt{Inverse.lean}, line 83; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Linear inverse (left).** Under the null hypothesis:
+`(η⁻¹ - 2 H k kᵀ) * (η + 2 H k♭ k♭ᵀ) = 1`. -/
+theorem linearInv_mul_kSchild (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) :
+    linearInv η H k * kSchild η H k = 1
+\end{Verbatim}
+
+\paragraph{\texttt{kSchild\_det\_isUnit}} (\texttt{Inverse.lean}, line 89; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- Under the null hypothesis the Kerr-Schild metric is invertible. -/
+theorem kSchild_det_isUnit (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) :
+    IsUnit (kSchild η H k).det
+\end{Verbatim}
+
+The inverse, stated with Mathlib's \lean{Matrix.inv}:
+\paragraph{\texttt{kSchild\_inv}} (\texttt{Inverse.lean}, line 96; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Linear inverse, stated with `Matrix.inv`.** Under the null hypothesis:
+`(η + 2 H k♭ k♭ᵀ)⁻¹ = η⁻¹ - 2 H k kᵀ`, i.e. `g^{μν} = η^{μν} - 2 H k^μ k^ν`. -/
+theorem kSchild_inv (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) :
+    (kSchild η H k)⁻¹ = η⁻¹ - (2 * H) • vecMulVec k k
+\end{Verbatim}
+
+That is, $g^{\mu\nu}=\eta^{\mu\nu}-2H\,k^\mu k^\nu$ \emph{exactly}, with no higher-order terms. The determinant under nullness:
+\paragraph{\texttt{det\_kSchild}} (\texttt{Determinant.lean}, line 57; explicit hypotheses: \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **`det g = det η`.** Under the null hypothesis `η(k,k) = 0`, the Kerr-Schild metric has the
+same determinant as the background metric. -/
+theorem det_kSchild (η : Matrix n n F) (H : F) (k : n → F) (hdet : IsUnit η.det)
+    (hk : IsNull η k) : (kSchild η H k).det = η.det
+\end{Verbatim}
+
+That is, $\det g=\det\eta$.
+
+\section{The null hypothesis is necessary}\label{sec:necessity}
+The nullness hypothesis is not just a convenient sufficient condition. If $2\neq0$ in $F$ and $H\neq0$, then the linear formula is a right inverse of $g$ exactly when $k$ is $\eta$-null:
+\paragraph{\texttt{kSchild\_mul\_linearInv\_iff}} (\texttt{Inverse.lean}, line 107; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{h2}, \texttt{hH})
+\begin{Verbatim}
+/-- **The null hypothesis is necessary.** For `H ≠ 0` (and `2 ≠ 0` in `F`), the formula
+`η⁻¹ - 2 H k kᵀ` is a right inverse of `g` if and only if `η(k,k) = 0`. -/
+theorem kSchild_mul_linearInv_iff (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (h2 : (2 : F) ≠ 0) (hH : H ≠ 0) :
+    kSchild η H k * linearInv η H k = 1 ↔ IsNull η k
+\end{Verbatim}
+
+The forward direction uses the exact product of Section~\ref{sec:general}, takes the trace of the correction term, and cancels the nonzero factor $(2H)^2$ to obtain $\eta(k,k)^2=0$. Both side conditions are visible in the statement: in characteristic~$2$ one has $2H=0$, so $g=\eta$ and the question is vacuous, and for $H=0$ again $g=\eta$.
+
+\section{Index raising and lowering}\label{sec:index}
+Raising and lowering are mutually inverse for any metric with invertible determinant:
+\paragraph{\texttt{lower\_raise}} (\texttt{Index.lean}, line 28; explicit hypotheses: \texttt{hdet})
+\begin{Verbatim}
+/-- Lowering is the left inverse of raising: `η (η⁻¹ w) = w`. -/
+theorem lower_raise (η : Matrix n n F) (hdet : IsUnit η.det) (w : n → F) :
+    lower η (raise η w) = w
+\end{Verbatim}
+
+\paragraph{\texttt{raise\_lower}} (\texttt{Inverse.lean}, line 143; explicit hypotheses: \texttt{hdet})
+\begin{Verbatim}
+/-- The same statement for `η`: `η⁻¹ k♭ = k`. -/
+theorem raise_lower (η : Matrix n n F) (hdet : IsUnit η.det) (v : n → F) :
+    raise η (lower η v) = v
+\end{Verbatim}
+
+For symmetric $\eta$, lowering an index moves across the pairing, and the form is symmetric:
+\paragraph{\texttt{lower\_dotProduct}} (\texttt{Index.lean}, line 35; explicit hypotheses: \texttt{hη})
+\begin{Verbatim}
+omit [DecidableEq n] in
+/-- For a symmetric metric, `v_μ w^μ = η(v,w)`: lowering an index moves across the pairing. -/
+theorem lower_dotProduct (η : Matrix n n F) (hη : η.IsSymm) (v w : n → F) :
+    lower η v ⬝ᵥ w = form η v w
+\end{Verbatim}
+
+\paragraph{\texttt{form\_comm}} (\texttt{Index.lean}, line 42; explicit hypotheses: \texttt{hη})
+\begin{Verbatim}
+omit [DecidableEq n] in
+/-- A symmetric metric gives a symmetric bilinear form. -/
+theorem form_comm (η : Matrix n n F) (hη : η.IsSymm) (v w : n → F) :
+    form η v w = form η w v
+\end{Verbatim}
+
+The bilinear form of $g$ is the form of $\eta$ plus a rank-one term, and the form of the linear inverse on covectors is the form of $\eta^{-1}$ minus the corresponding rank-one term (no nullness needed):
+\paragraph{\texttt{form\_kSchild}} (\texttt{Index.lean}, line 50; explicit hypotheses: none)
+\begin{Verbatim}
+omit [DecidableEq n] in
+/-- **The bilinear form of `g`:** `g(v,w) = η(v,w) + 2 H (k♭·v)(k♭·w)`, that is
+`g_{μν} v^μ w^ν = η_{μν} v^μ w^ν + 2 H (k_μ v^μ)(k_ν w^ν)`. -/
+theorem form_kSchild (η : Matrix n n F) (H : F) (k v w : n → F) :
+    form (kSchild η H k) v w = form η v w + 2 * H * ((lower η k ⬝ᵥ v) * (lower η k ⬝ᵥ w))
+\end{Verbatim}
+
+\paragraph{\texttt{form\_linearInv}} (\texttt{Index.lean}, line 97; explicit hypotheses: none)
+\begin{Verbatim}
+/-- The inverse metric on covectors, in terms of the background: for `g⁻¹ = η⁻¹ - 2 H k kᵀ`. -/
+theorem form_linearInv (η : Matrix n n F) (H : F) (k β α : n → F) :
+    form (linearInv η H k) β α = form η⁻¹ β α - 2 * H * ((k ⬝ᵥ β) * (k ⬝ᵥ α))
+\end{Verbatim}
+
+Under nullness, $g$ and $\eta$ give the same lowered covector, and raising with $g^{-1}$ agrees with raising with $\eta^{-1}$ on $k^\flat$:
+\paragraph{\texttt{lower\_kSchild\_self}} (\texttt{Index.lean}, line 60; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+omit [DecidableEq n] in
+/-- **Lowering `k` with `g` or with `η` gives the same covector** (under nullness):
+`g_{μν} k^ν = η_{μν} k^ν = k_μ`. -/
+theorem lower_kSchild_self (η : Matrix n n F) (H : F) (k : n → F) (hk : IsNull η k) :
+    lower (kSchild η H k) k = lower η k
+\end{Verbatim}
+
+\paragraph{\texttt{raise\_kSchild\_lower}} (\texttt{Inverse.lean}, line 131; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Index raising agrees: `g⁻¹ k♭ = k`.** With `k_μ = (η k)_μ` and the null hypothesis,
+raising the covector `k♭` with the Kerr-Schild inverse gives back the SAME vector `k^μ`
+that raising it with `η⁻¹` gives. -/
+theorem raise_kSchild_lower (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) :
+    raise (kSchild η H k) (lower η k) = k
+\end{Verbatim}
+
+\paragraph{\texttt{raise\_lower\_kSchild}} (\texttt{Index.lean}, line 66; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Raising `k♭` with `g⁻¹` returns `k`**, with `k♭ = g k` the covector obtained by lowering
+`k` with `g` itself: `g⁻¹ (g k) = k`. -/
+theorem raise_lower_kSchild (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) (v : n → F) :
+    raise (kSchild η H k) (lower (kSchild η H k) v) = v
+\end{Verbatim}
+
+\paragraph{\texttt{lower\_raise\_kSchild}} (\texttt{Index.lean}, line 72; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- Lowering with `g` undoes raising with `g⁻¹`: `g (g⁻¹ w) = w`. -/
+theorem lower_raise_kSchild (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) (w : n → F) :
+    lower (kSchild η H k) (raise (kSchild η H k) w) = w
+\end{Verbatim}
+
+Raising an arbitrary covector with $g^{-1}$ gives the $\eta$-raised covector minus a multiple of $k$:
+\paragraph{\texttt{raise\_kSchild}} (\texttt{Index.lean}, line 78; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Raising an arbitrary covector with `g⁻¹`:** `g^{μν} α_ν = η^{μν} α_ν - 2 H k^μ (k^ν α_ν)`. -/
+theorem raise_kSchild (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) (α : n → F) :
+    raise (kSchild η H k) α = raise η α - (2 * H * (k ⬝ᵥ α)) • k
+\end{Verbatim}
+
+That is, $g^{\mu\nu}\alpha_\nu=\eta^{\mu\nu}\alpha_\nu-2H\,k^\mu(k^\nu\alpha_\nu)$.
+
+\section{The Minkowski instance}\label{sec:mink}
+The concrete background $\eta=\operatorname{diag}(-1,1,1,1)$ over $\mathbb{R}$, with signature $(-,+,+,+)$ and index $0$ the time direction, and a concrete null vector (\lean{KerrSchild/Minkowski.lean}, lines 24--25 and 70--71):
+\begin{Verbatim}
+/-- The Minkowski metric `η = diag(-1, 1, 1, 1)` on `ℝ⁴`. -/
+noncomputable def minkowski : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal ![-1, 1, 1, 1]
+\end{Verbatim}
+
+\begin{Verbatim}
+/-- The null vector `k = (1, 1, 0, 0)` (a null direction of Minkowski space). -/
+def nullExample : Fin 4 → ℝ := ![1, 1, 0, 0]
+\end{Verbatim}
+
+Its algebra:
+\paragraph{\texttt{minkowski\_isSymm}} (\texttt{Minkowski.lean}, line 28; explicit hypotheses: none)
+\begin{Verbatim}
+/-- The Minkowski metric is symmetric. -/
+theorem minkowski_isSymm : minkowski.IsSymm
+\end{Verbatim}
+
+\paragraph{\texttt{minkowski\_mul\_self}} (\texttt{Minkowski.lean}, line 33; explicit hypotheses: none)
+\begin{Verbatim}
+/-- The Minkowski metric is its own inverse as a matrix: `η * η = 1`. -/
+theorem minkowski_mul_self : minkowski * minkowski = 1
+\end{Verbatim}
+
+\paragraph{\texttt{minkowski\_det}} (\texttt{Minkowski.lean}, line 43; explicit hypotheses: none)
+\begin{Verbatim}
+/-- `det η = -1`. -/
+theorem minkowski_det : minkowski.det = -1
+\end{Verbatim}
+
+\paragraph{\texttt{minkowski\_inv}} (\texttt{Minkowski.lean}, line 54; explicit hypotheses: none)
+\begin{Verbatim}
+/-- `η⁻¹ = η`, stated with `Matrix.inv`. -/
+theorem minkowski_inv : minkowski⁻¹ = minkowski
+\end{Verbatim}
+
+\paragraph{\texttt{minkowski\_form}} (\texttt{Minkowski.lean}, line 58; explicit hypotheses: none)
+\begin{Verbatim}
+/-- The explicit quadratic form: `η(v,w) = -v₀w₀ + v₁w₁ + v₂w₂ + v₃w₃`. -/
+theorem minkowski_form (v w : Fin 4 → ℝ) :
+    form minkowski v w = -(v 0 * w 0) + v 1 * w 1 + v 2 * w 2 + v 3 * w 3
+\end{Verbatim}
+
+\paragraph{\texttt{minkowski\_isNull\_iff}} (\texttt{Minkowski.lean}, line 64; explicit hypotheses: none)
+\begin{Verbatim}
+/-- Nullness for Minkowski: `-k₀² + k₁² + k₂² + k₃² = 0`. -/
+theorem minkowski_isNull_iff (k : Fin 4 → ℝ) :
+    IsNull minkowski k ↔ k 1 ^ 2 + k 2 ^ 2 + k 3 ^ 2 = k 0 ^ 2
+\end{Verbatim}
+
+\paragraph{\texttt{nullExample\_isNull}} (\texttt{Minkowski.lean}, line 74; explicit hypotheses: none)
+\begin{Verbatim}
+/-- `(1, 1, 0, 0)` is `η`-null for the Minkowski metric. -/
+theorem nullExample_isNull : IsNull minkowski nullExample
+\end{Verbatim}
+
+So $\eta^\top=\eta$, $\eta\,\eta=\mathbf 1$, $\det\eta=-1$, $\eta^{-1}=\eta$ and $\eta(v,w)=-v_0w_0+v_1w_1+v_2w_2+v_3w_3$; and $k$ is Minkowski-null iff $k_1^2+k_2^2+k_3^2=k_0^2$, as $k=(1,1,0,0)$ is. The general theorems specialize as follows (the hypothesis \lean{hk} is the Minkowski nullness of $k$):
+\paragraph{\texttt{minkowski\_double\_null}} (\texttt{Minkowski.lean}, line 80; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- **Minkowski, double-null.** For every `H` and every Minkowski-null `k`:
+`g(k,k) = η(k,k) = 0`. -/
+theorem minkowski_double_null (H : ℝ) (k : Fin 4 → ℝ) (hk : IsNull minkowski k) :
+    form (kSchild minkowski H k) k k = form minkowski k k ∧ form minkowski k k = 0
+\end{Verbatim}
+
+\paragraph{\texttt{minkowski\_kSchild\_inv}} (\texttt{Minkowski.lean}, line 85; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- **Minkowski, linear inverse:** `(η + 2 H k♭ k♭ᵀ)⁻¹ = η - 2 H k kᵀ` (here `η⁻¹ = η`). -/
+theorem minkowski_kSchild_inv (H : ℝ) (k : Fin 4 → ℝ) (hk : IsNull minkowski k) :
+    (kSchild minkowski H k)⁻¹ = minkowski - (2 * H) • vecMulVec k k
+\end{Verbatim}
+
+\paragraph{\texttt{minkowski\_kSchild\_det}} (\texttt{Minkowski.lean}, line 90; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- **Minkowski, determinant:** `det g = det η = -1`. -/
+theorem minkowski_kSchild_det (H : ℝ) (k : Fin 4 → ℝ) (hk : IsNull minkowski k) :
+    (kSchild minkowski H k).det = -1
+\end{Verbatim}
+
+That is, over $\mathbb{R}$ with the Minkowski background and a Minkowski-null $k$: $g(k,k)=\eta(k,k)=0$, $g^{-1}=\eta-2H\,kk^\top$, and $\det g=-1$.
+
+\section{Hypotheses of all 46 theorems}\label{sec:hyp}
+Table~\ref{tab:hyp} lists, for each of the 46 theorems in the order of the CI axiom table, the explicit hypotheses among \lean{hη}, \lean{hdet}, \lean{hk}, \lean{h2}, \lean{hH} that appear in its statement (extracted mechanically from the source; a dash means none of these appears). Other arguments are the data $\eta,H,k,v,w$ and the fixed instance arguments.
+
+\begingroup\scriptsize
+\begin{longtable}{@{}r l l@{}}
+\caption{Explicit hypotheses of each theorem, extracted from the source at commit \lean{ecde80f}.}\label{tab:hyp}\\
+\toprule
+\# & Theorem & Hypotheses \\
+\midrule
+\endfirsthead
+\toprule
+\# & Theorem & Hypotheses \\
+\midrule
+\endhead
+1 & \texttt{vecMulVec\_mulVec\_field} & \texttt{---} \\
+2 & \texttt{smul\_vecMulVec\_field} & \texttt{---} \\
+3 & \texttt{kSchild\_mulVec} & \texttt{---} \\
+4 & \texttt{lower\_dotProduct\_self} & \texttt{---} \\
+5 & \texttt{kSchild\_mulVec\_self} & \texttt{---} \\
+6 & \texttt{form\_kSchild\_self} & \texttt{---} \\
+7 & \texttt{kSchild\_isNull} & \texttt{hk} \\
+8 & \texttt{double\_null} & \texttt{hk} \\
+9 & \texttt{kSchild\_mulVec\_self\_of\_null} & \texttt{hk} \\
+10 & \texttt{kSchild\_isSymm} & \texttt{hη} \\
+11 & \texttt{det\_kSchild\_general} & \texttt{hdet} \\
+12 & \texttt{det\_kSchild} & \texttt{hdet, hk} \\
+13 & \texttt{lower\_raise} & \texttt{hdet} \\
+14 & \texttt{lower\_dotProduct} & \texttt{hη} \\
+15 & \texttt{form\_comm} & \texttt{hη} \\
+16 & \texttt{form\_kSchild} & \texttt{---} \\
+17 & \texttt{lower\_kSchild\_self} & \texttt{hk} \\
+18 & \texttt{raise\_lower\_kSchild} & \texttt{hη, hdet, hk} \\
+19 & \texttt{lower\_raise\_kSchild} & \texttt{hη, hdet, hk} \\
+20 & \texttt{raise\_kSchild} & \texttt{hη, hdet, hk} \\
+21 & \texttt{form\_linearInv\_aux} & \texttt{---} \\
+22 & \texttt{form\_linearInv} & \texttt{---} \\
+23 & \texttt{mul\_vecMulVec\_field} & \texttt{---} \\
+24 & \texttt{vecMulVec\_mul\_field} & \texttt{---} \\
+25 & \texttt{lower\_vecMul\_inv} & \texttt{hη, hdet} \\
+26 & \texttt{lower\_dot\_self} & \texttt{---} \\
+27 & \texttt{kSchild\_mul\_linearInv\_general} & \texttt{hη, hdet} \\
+28 & \texttt{kSchild\_mul\_linearInv} & \texttt{hη, hdet, hk} \\
+29 & \texttt{linearInv\_mul\_kSchild} & \texttt{hη, hdet, hk} \\
+30 & \texttt{kSchild\_det\_isUnit} & \texttt{hη, hdet, hk} \\
+31 & \texttt{kSchild\_inv} & \texttt{hη, hdet, hk} \\
+32 & \texttt{trace\_vecMulVec\_field} & \texttt{---} \\
+33 & \texttt{kSchild\_mul\_linearInv\_iff} & \texttt{hη, hdet, h2, hH} \\
+34 & \texttt{raise\_kSchild\_lower} & \texttt{hη, hdet, hk} \\
+35 & \texttt{raise\_lower} & \texttt{hdet} \\
+36 & \texttt{minkowski\_isSymm} & \texttt{---} \\
+37 & \texttt{minkowski\_mul\_self} & \texttt{---} \\
+38 & \texttt{minkowski\_det} & \texttt{---} \\
+39 & \texttt{minkowski\_det\_isUnit} & \texttt{---} \\
+40 & \texttt{minkowski\_inv} & \texttt{---} \\
+41 & \texttt{minkowski\_form} & \texttt{---} \\
+42 & \texttt{minkowski\_isNull\_iff} & \texttt{---} \\
+43 & \texttt{nullExample\_isNull} & \texttt{---} \\
+44 & \texttt{minkowski\_double\_null} & \texttt{hk} \\
+45 & \texttt{minkowski\_kSchild\_inv} & \texttt{hk} \\
+46 & \texttt{minkowski\_kSchild\_det} & \texttt{hk} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section{Verification}\label{sec:verif}
+
+\paragraph{Pinned environment.} Toolchain \lean{leanprover/lean4:v4.22.0} (\lean{lean --version} in CI: Lean 4.22.0, commit \nolinkurl{ba2cbbf09d4978f416e0ebd1fceeebc2c4138c05}); Mathlib tag \lean{v4.22.0}, commit \nolinkurl{79e94a093aff4a60fb1b1f92d9681e407124c2ca}; \lean{lake-manifest.json} is committed (SHA-256 \nolinkurl{e7c77926283619bdc1cc20b7875fa5497060f608f38b85045e3f6c1b019a61b9}).
+
+\paragraph{Continuous integration.} The repository is \url{https://github.com/BenFrohman/kerr-schild-lean} (public, Apache-2.0). Pull request~\#1 was merged at \lean{main} commit \nolinkurl{ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74}. Two CI runs certify it:
+\begin{itemize}
+\item pull-request run \href{https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49411190777}{\lean{49411190777}} (head commit \lean{54bf2c4}, conclusion \emph{success});
+\item push run on \lean{main}, \href{https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49411992396}{\lean{49411992396}} (head commit \lean{ecde80f}, conclusion \emph{success}). Its artifact \lean{16819076790}, named \nolinkurl{lean-verification-bundle-ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74}, contains the build log, \lean{axiom-table.md}, \lean{kernel-certificate.txt} and the remaining logs.
+\end{itemize}
+The workflow (\lean{.github/workflows/ci.yml}):
+\begin{itemize}
+\item builds the library with \lean{lake build}, with any warning or error failing the job (the log ends with \lean{Build completed successfully.});
+\item scans all 9 \lean{.lean} files for \lean{sorry}, \lean{admit}, \lean{native\_decide}, \lean{sorryAx}, \lean{axiom}, \lean{unsafe} and \lean{partial} declarations and for the Apache-2.0 header (none found; \lean{scripts/check-banned.sh});
+\item runs \lean{VerifyAxioms.lean}, which checks that every theorem and every definition of the package depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, that no theorem has type \lean{True}, and the \emph{nullness gate}: 16 named theorems must each carry an explicit \lean{IsNull η k} hypothesis among their binders. Its final line is \lean{[PASS] all targets: standard axioms only (46 theorems, 8 definitions/structures); no theorem has type True; 16 theorems carry an explicit IsNull hypothesis};
+\item runs the built-in \lean{\#print axioms} on all 46 theorems (\lean{PrintAxioms.lean}) and cross-checks, with \lean{scripts/axiom\_table.py}, that the theorem set is identical in the sources, in \lean{PrintAxioms} and in \lean{VerifyAxioms}, with identical axiom sets: \lean{[PASS] \#print axioms cross-check: 46 theorems, identical sets in sources, PrintAxioms and VerifyAxioms, identical axiom sets, standard axioms only, no sorryAx};
+\item replays all 7 modules (\lean{KerrSchild.Defs}, \lean{Basic}, \lean{Inverse}, \lean{Determinant}, \lean{Index}, \lean{Minkowski}, and the root \lean{KerrSchild}) through the Lean kernel with \lean{lean4checker} at tag \lean{v4.22.0} (commit \nolinkurl{0531c5e62c6bbc21af6c8b4adc2a16d201bf8b65}); the log ends with \lean{[PASS] kernel replay: 7 modules}.
+\end{itemize}
+
+\paragraph{Theorem count.} The count 46 is the same in four independent places: the number of \lean{theorem} declarations in the sources (10 in \lean{Basic.lean}, 2 in \lean{Determinant.lean}, 10 in \lean{Index.lean}, 13 in \lean{Inverse.lean}, 11 in \lean{Minkowski.lean}, none in \lean{Defs.lean}); the 46 \lean{\#print axioms} directives of \lean{PrintAxioms.lean}; the 46 \lean{[PASS] ... (theorem)} lines of \lean{VerifyAxioms}; and the 46 rows of the CI axiom table below. The 8 definitions are \lean{IsNull}, \lean{form}, \lean{kSchild}, \lean{linearInv}, \lean{lower}, \lean{minkowski}, \lean{nullExample} and \lean{raise}.
+
+\paragraph{Axiom table.} Table~\ref{tab:axioms} reproduces the theorem section of \lean{axiom-table.md} from artifact \lean{16819076790}. The table was generated by CI and is transcribed here mechanically, not retyped (SHA-256 of the file: \nolinkurl{db92af8b5019c439eb848dbbf9d36ba2361ab141adbd59c0bc8104887a85d011}). The artifact's \lean{kernel-certificate.txt} has SHA-256 \nolinkurl{de2f061a7db5cefcb44cb0c1e75ddb7f4e487e7029f85f5949ada32004a2e907}. Every theorem depends on exactly \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}; none depends on \lean{sorryAx} or on any further axiom.
+
+\begingroup\scriptsize
+\begin{longtable}{@{}r l l l@{}}
+\caption{CI-generated \lean{\#print axioms} table: run \lean{49411992396}, artifact \lean{16819076790}.}\label{tab:axioms}\\
+\toprule
+\# & Theorem & File & \texttt{\#print axioms} \\
+\midrule
+\endfirsthead
+\toprule
+\# & Theorem & File & \texttt{\#print axioms} \\
+\midrule
+\endhead
+1 & \texttt{KerrSchild.vecMulVec\_mulVec\_field} & \texttt{Basic.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+2 & \texttt{KerrSchild.smul\_vecMulVec\_field} & \texttt{Basic.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+3 & \texttt{KerrSchild.kSchild\_mulVec} & \texttt{Basic.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+4 & \texttt{KerrSchild.lower\_dotProduct\_self} & \texttt{Basic.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+5 & \texttt{KerrSchild.kSchild\_mulVec\_self} & \texttt{Basic.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+6 & \texttt{KerrSchild.form\_kSchild\_self} & \texttt{Basic.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+7 & \texttt{KerrSchild.kSchild\_isNull} & \texttt{Basic.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+8 & \texttt{KerrSchild.double\_null} & \texttt{Basic.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+9 & \texttt{KerrSchild.kSchild\_mulVec\_self\_of\_null} & \texttt{Basic.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+10 & \texttt{KerrSchild.kSchild\_isSymm} & \texttt{Basic.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+11 & \texttt{KerrSchild.det\_kSchild\_general} & \texttt{Determinant.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+12 & \texttt{KerrSchild.det\_kSchild} & \texttt{Determinant.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+13 & \texttt{KerrSchild.lower\_raise} & \texttt{Index.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+14 & \texttt{KerrSchild.lower\_dotProduct} & \texttt{Index.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+15 & \texttt{KerrSchild.form\_comm} & \texttt{Index.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+16 & \texttt{KerrSchild.form\_kSchild} & \texttt{Index.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+17 & \texttt{KerrSchild.lower\_kSchild\_self} & \texttt{Index.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+18 & \texttt{KerrSchild.raise\_lower\_kSchild} & \texttt{Index.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+19 & \texttt{KerrSchild.lower\_raise\_kSchild} & \texttt{Index.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+20 & \texttt{KerrSchild.raise\_kSchild} & \texttt{Index.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+21 & \texttt{KerrSchild.form\_linearInv\_aux} & \texttt{Index.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+22 & \texttt{KerrSchild.form\_linearInv} & \texttt{Index.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+23 & \texttt{KerrSchild.mul\_vecMulVec\_field} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+24 & \texttt{KerrSchild.vecMulVec\_mul\_field} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+25 & \texttt{KerrSchild.lower\_vecMul\_inv} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+26 & \texttt{KerrSchild.lower\_dot\_self} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+27 & \texttt{KerrSchild.kSchild\_mul\_linearInv\_general} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+28 & \texttt{KerrSchild.kSchild\_mul\_linearInv} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+29 & \texttt{KerrSchild.linearInv\_mul\_kSchild} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+30 & \texttt{KerrSchild.kSchild\_det\_isUnit} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+31 & \texttt{KerrSchild.kSchild\_inv} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+32 & \texttt{KerrSchild.trace\_vecMulVec\_field} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+33 & \texttt{KerrSchild.kSchild\_mul\_linearInv\_iff} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+34 & \texttt{KerrSchild.raise\_kSchild\_lower} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+35 & \texttt{KerrSchild.raise\_lower} & \texttt{Inverse.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+36 & \texttt{KerrSchild.minkowski\_isSymm} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+37 & \texttt{KerrSchild.minkowski\_mul\_self} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+38 & \texttt{KerrSchild.minkowski\_det} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+39 & \texttt{KerrSchild.minkowski\_det\_isUnit} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+40 & \texttt{KerrSchild.minkowski\_inv} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+41 & \texttt{KerrSchild.minkowski\_form} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+42 & \texttt{KerrSchild.minkowski\_isNull\_iff} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+43 & \texttt{KerrSchild.nullExample\_isNull} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+44 & \texttt{KerrSchild.minkowski\_double\_null} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+45 & \texttt{KerrSchild.minkowski\_kSchild\_inv} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+46 & \texttt{KerrSchild.minkowski\_kSchild\_det} & \texttt{Minkowski.lean} & \texttt{propext, Classical.choice, Quot.sound} \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}l l l@{}}
+\caption{The 8 definitions, from the same CI file.}\label{tab:defs}\\
+\toprule
+Definition & Kind & Axioms \\
+\midrule
+\texttt{KerrSchild.IsNull} & def & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{KerrSchild.form} & def & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{KerrSchild.kSchild} & def & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{KerrSchild.linearInv} & def & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{KerrSchild.lower} & def & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{KerrSchild.minkowski} & def & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{KerrSchild.nullExample} & def & \texttt{propext, Classical.choice, Quot.sound} \\
+\texttt{KerrSchild.raise} & def & \texttt{propext, Classical.choice, Quot.sound} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section{Reproducibility}\label{sec:repro}
+With \lean{elan}, \lean{git} and \lean{python3} installed, the following commands rebuild and re-audit the development from a terminal, mirroring the CI workflow. (If \lean{elan} is not installed: \lean{curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none}.)
+\begin{Verbatim}
+git clone https://github.com/BenFrohman/kerr-schild-lean.git
+cd kerr-schild-lean
+git checkout ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74
+elan toolchain install "$(cat lean-toolchain)"     # leanprover/lean4:v4.22.0
+lake exe cache get
+lake build
+bash scripts/check-banned.sh
+lake env lean VerifyAxioms.lean | tee verify-axioms.log
+lake env lean PrintAxioms.lean  | tee print-axioms.log
+python3 scripts/axiom_table.py verify-axioms.log print-axioms.log axiom-table.md
+\end{Verbatim}
+The last command prints the \lean{[PASS] \#print axioms cross-check: 46 theorems, ...} line and rewrites the axiom table. The kernel replay, as run in CI, builds \lean{lean4checker} at the tag matching the toolchain and replays each module:
+\begin{Verbatim}
+git clone --depth 1 --branch v4.22.0 https://github.com/leanprover/lean4checker /tmp/lean4checker
+(cd /tmp/lean4checker && lake build lean4checker)
+for m in KerrSchild.Defs KerrSchild.Basic KerrSchild.Inverse KerrSchild.Determinant \
+         KerrSchild.Index KerrSchild.Minkowski KerrSchild; do
+  lake env /tmp/lean4checker/.lake/build/bin/lean4checker "$m"
+done
+\end{Verbatim}
+The CI evidence can be inspected with the GitHub CLI:
+\begin{Verbatim}
+gh run view 49411992396 -R BenFrohman/kerr-schild-lean
+gh run view 49411190777 -R BenFrohman/kerr-schild-lean
+gh run download 49411992396 -R BenFrohman/kerr-schild-lean \
+  -n lean-verification-bundle-ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74
+\end{Verbatim}
+Archived record: \href{https://doi.org/\zenodoDOI}{doi:\zenodoDOI}.
+
+\section{Scope, limitations and modelling choices}\label{sec:limits}
+\begin{itemize}
+\item \textbf{Algebra of the ansatz only.} All statements are about matrices over a field at a single point. There are no manifolds, coordinate functions, derivatives, connections, curvature, Ricci or Einstein tensors. No vacuum or other field equation is formalized, and nothing about the Kerr solution or any other solution is claimed.
+\item \textbf{Classical result.} The double-null property, the linear inverse and $\det g=\det\eta$ are classical facts about the Kerr--Schild ansatz~\cite{KS1965,KS1965b,GG1975,Stephani2003}. The contribution here is a machine-checked formalization over an arbitrary field with every hypothesis explicit, together with the exact no-hypothesis identities and the necessity theorem as formalized.
+\item \textbf{Background only: Taub--NUT.} Lorentzian Taub--NUT is generally understood to admit a \emph{double} Kerr--Schild form~\cite{DHMP2024}, i.e.\ a deformation of $\eta$ along two null directions. That form is outside the scope of this work: no theorem here concerns two null vectors, and nothing here asserts that Taub--NUT, or any other spacetime, is or is not a single Kerr--Schild metric.
+\item \textbf{Lowering convention.} The covector is $k_\mu=(\eta k)_\mu$, so $g=\eta+2H(\eta k)(\eta k)^\top$; raising uses the matrix inverse $\eta^{-1}$. The theorems that need symmetry of $\eta$ state \lean{hη}.
+\item \textbf{Characteristic.} Because $F$ is arbitrary, characteristic~$2$ is allowed, where $2H=0$ and $g=\eta$. The theorems remain true there; only the necessity theorem needs the extra hypotheses \lean{(2 : F) ≠ 0} and \lean{H ≠ 0}.
+\item \textbf{Matrix inverse.} \lean{(kSchild η H k)⁻¹} is Mathlib's \lean{Matrix.inv}; \lean{kSchild\_inv} asserts its value only under \lean{hη}, \lean{hdet} and \lean{hk}, where $g$ is invertible (\lean{kSchild\_det\_isUnit}).
+\item \textbf{Signature and instance.} The Minkowski instance uses signature $(-,+,+,+)$ over $\mathbb{R}$ with $4$ indices. Other signatures and dimensions are covered by the general theorems, not by a separate instance.
+\item \textbf{Trust base.} The statements are certified by the Lean kernel (replayed by \lean{lean4checker}) relative to the three standard axioms; the meaning of each statement is exactly its Lean text quoted above.
+\end{itemize}
+
+\section*{Acknowledgements and AI disclosure}
+Grok AI assisted with scaffolding and collaboration on the Lean development and this manuscript. Grok is not an author or co-author; Benjamin Stanley Frohman is the sole author and is responsible for the content. The Lean source is released under the Apache-2.0 license.
+
+\medskip
+\noindent\textcopyright{} 2026 Benjamin Stanley Frohman. Paper licensed under CC BY 4.0; Lean source under Apache-2.0. Preprint, version 1, published 14 December 2026. Zenodo DOI: \doi{\zenodoDOI}.
+
+\begin{thebibliography}{99}
+\bibitem{DHMP2024} J.~Desai, G.~Herczeg, D.~McNutt, and M.~Pezzelle, Taub--NUT instanton as the self-dual analog of Kerr, \emph{J. High Energy Phys.} \textbf{2024} (2024), no.~12, article~44. \doi{10.1007/JHEP12(2024)044}. arXiv:2405.15946.
+\bibitem{GG1975} M.~G\"urses and F.~G\"ursey, Lorentz covariant treatment of the Kerr--Schild geometry, \emph{J. Math. Phys.} \textbf{16} (1975), no.~12, 2385--2390. \doi{10.1063/1.522480}.
+\bibitem{KS1965} R.~P.~Kerr and A.~Schild, Some algebraically degenerate solutions of Einstein's gravitational field equations, \emph{Proc. Sympos. Appl. Math.} \textbf{17} (1965), 199. American Mathematical Society. \doi{10.1090/psapm/017/0216846}.
+\bibitem{KS1965b} R.~P.~Kerr and A.~Schild, A new class of vacuum solutions of the Einstein field equations, in \emph{Atti del Convegno sulla Relativit\`a Generale: Problemi dell'Energia e Onde Gravitazionali}, Florence, 1965; republished as a Golden Oldie in \emph{Gen. Relativ. Gravit.} \textbf{41} (2009), no.~10, 2485--2499. \doi{10.1007/s10714-009-0857-z}.
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci., Springer, 2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381. \doi{10.1145/3372885.3373824}. arXiv:1910.09336.
+\bibitem{Stephani2003} H.~Stephani, D.~Kramer, M.~MacCallum, C.~Hoenselaers, and E.~Herlt, \emph{Exact Solutions of Einstein's Field Equations}, 2nd ed., Cambridge University Press, 2003, Chapter~32 (\textquotedblleft Kerr--Schild metrics\textquotedblright). ISBN 978-0-521-46136-8.
+\end{thebibliography}
+
+\appendix
+\section{All 46 certified theorem statements}\label{app:all}
+Statements are extracted mechanically from the source at commit \lean{ecde80f}, up to but not including the proof, grouped by file in the order of the CI axiom table. Line numbers refer to the source file.
+\subsection*{\texttt{KerrSchild/Basic.lean}}
+\paragraph{1. \texttt{vecMulVec\_mulVec\_field}} (line 28; explicit hypotheses: none)
+\begin{Verbatim}
+theorem vecMulVec_mulVec_field (u v w : n → F) :
+    vecMulVec u v *ᵥ w = (v ⬝ᵥ w) • u
+\end{Verbatim}
+
+\paragraph{2. \texttt{smul\_vecMulVec\_field}} (line 34; explicit hypotheses: none)
+\begin{Verbatim}
+omit [Fintype n] in
+theorem smul_vecMulVec_field (c : F) (u v : n → F) :
+    c • vecMulVec u v = vecMulVec u (c • v)
+\end{Verbatim}
+
+\paragraph{3. \texttt{kSchild\_mulVec}} (line 40; explicit hypotheses: none)
+\begin{Verbatim}
+/-- The action of `g` on an arbitrary vector: `g v = η v + 2 H (k♭ · v) k♭`. -/
+theorem kSchild_mulVec (η : Matrix n n F) (H : F) (k v : n → F) :
+    kSchild η H k *ᵥ v = η *ᵥ v + (2 * H * (lower η k ⬝ᵥ v)) • lower η k
+\end{Verbatim}
+
+\paragraph{4. \texttt{lower\_dotProduct\_self}} (line 46; explicit hypotheses: none)
+\begin{Verbatim}
+/-- `k♭ · k = η(k,k)`: the lowered covector contracted with `k` is the `η`-norm of `k`. -/
+theorem lower_dotProduct_self (η : Matrix n n F) (k : n → F) :
+    lower η k ⬝ᵥ k = form η k k
+\end{Verbatim}
+
+\paragraph{5. \texttt{kSchild\_mulVec\_self}} (line 52; explicit hypotheses: none)
+\begin{Verbatim}
+/-- For every `k` (no nullness assumed): `g k = (1 + 2 H η(k,k)) η k`. -/
+theorem kSchild_mulVec_self (η : Matrix n n F) (H : F) (k : n → F) :
+    kSchild η H k *ᵥ k = (1 + 2 * H * form η k k) • lower η k
+\end{Verbatim}
+
+\paragraph{6. \texttt{form\_kSchild\_self}} (line 58; explicit hypotheses: none)
+\begin{Verbatim}
+/-- For every `k` (no nullness assumed): `g(k,k) = η(k,k) (1 + 2 H η(k,k))`. -/
+theorem form_kSchild_self (η : Matrix n n F) (H : F) (k : n → F) :
+    form (kSchild η H k) k k = form η k k * (1 + 2 * H * form η k k)
+\end{Verbatim}
+
+\paragraph{7. \texttt{kSchild\_isNull}} (line 66; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- **Double-null (part 1).** If `k` is `η`-null, then `k` is `g`-null:
+`g_{μν} k^μ k^ν = 0`. The hypothesis `IsNull η k` is an assumption of the ansatz. -/
+theorem kSchild_isNull (η : Matrix n n F) (H : F) (k : n → F) (hk : IsNull η k) :
+    IsNull (kSchild η H k) k
+\end{Verbatim}
+
+\paragraph{8. \texttt{double\_null}} (line 74; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- **Double-null (part 2).** If `k` is `η`-null, then `g(k,k) = η(k,k)`, and both vanish:
+`g_{μν} k^μ k^ν = η_{μν} k^μ k^ν = 0`. -/
+theorem double_null (η : Matrix n n F) (H : F) (k : n → F) (hk : IsNull η k) :
+    form (kSchild η H k) k k = form η k k ∧ form η k k = 0
+\end{Verbatim}
+
+\paragraph{9. \texttt{kSchild\_mulVec\_self\_of\_null}} (line 81; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- Under `η`-nullness, `g k = η k`: lowering `k` with `g` gives the same covector as with `η`. -/
+theorem kSchild_mulVec_self_of_null (η : Matrix n n F) (H : F) (k : n → F) (hk : IsNull η k) :
+    kSchild η H k *ᵥ k = η *ᵥ k
+\end{Verbatim}
+
+\paragraph{10. \texttt{kSchild\_isSymm}} (line 89; explicit hypotheses: \texttt{hη})
+\begin{Verbatim}
+/-- The perturbation is symmetric when `η` is: `gᵀ = g`. -/
+theorem kSchild_isSymm (η : Matrix n n F) (H : F) (k : n → F) (hη : η.IsSymm) :
+    (kSchild η H k).IsSymm
+\end{Verbatim}
+
+\subsection*{\texttt{KerrSchild/Inverse.lean}}
+\paragraph{23. \texttt{mul\_vecMulVec\_field}} (line 29; explicit hypotheses: none)
+\begin{Verbatim}
+omit [DecidableEq n] in
+theorem mul_vecMulVec_field (M : Matrix n n F) (u v : n → F) :
+    M * vecMulVec u v = vecMulVec (M *ᵥ u) v
+\end{Verbatim}
+
+\paragraph{24. \texttt{vecMulVec\_mul\_field}} (line 35; explicit hypotheses: none)
+\begin{Verbatim}
+omit [DecidableEq n] in
+theorem vecMulVec_mul_field (M : Matrix n n F) (u v : n → F) :
+    vecMulVec u v * M = vecMulVec u (v ᵥ* M)
+\end{Verbatim}
+
+\paragraph{25. \texttt{lower\_vecMul\_inv}} (line 41; explicit hypotheses: \texttt{hη}, \texttt{hdet})
+\begin{Verbatim}
+/-- For a symmetric `η`, the lowered covector is the row vector: `(η k) ᵥ* η⁻¹ = k`. -/
+theorem lower_vecMul_inv (η : Matrix n n F) (hη : η.IsSymm) (hdet : IsUnit η.det)
+    (k : n → F) : lower η k ᵥ* η⁻¹ = k
+\end{Verbatim}
+
+\paragraph{26. \texttt{lower\_dot\_self}} (line 50; explicit hypotheses: none)
+\begin{Verbatim}
+omit [DecidableEq n] in
+/-- `k♭ · k = η(k,k)`, as used below. -/
+theorem lower_dot_self (η : Matrix n n F) (k : n → F) :
+    lower η k ⬝ᵥ k = form η k k
+\end{Verbatim}
+
+\paragraph{27. \texttt{kSchild\_mul\_linearInv\_general}} (line 55; explicit hypotheses: \texttt{hη}, \texttt{hdet})
+\begin{Verbatim}
+/-- **The exact product** `g * (η⁻¹ - 2 H k kᵀ) = 1 - 4 H² η(k,k) (k♭ kᵀ)`, with no nullness
+assumption; `η` symmetric with unit determinant. -/
+theorem kSchild_mul_linearInv_general (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) :
+    kSchild η H k * linearInv η H k
+      = 1 - ((2 * H) * (2 * H) * form η k k) • vecMulVec (lower η k) k
+\end{Verbatim}
+
+\paragraph{28. \texttt{kSchild\_mul\_linearInv}} (line 73; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Linear inverse (right).** Under the null hypothesis `η(k,k) = 0`:
+`(η + 2 H k♭ k♭ᵀ) * (η⁻¹ - 2 H k kᵀ) = 1`. -/
+theorem kSchild_mul_linearInv (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) :
+    kSchild η H k * linearInv η H k = 1
+\end{Verbatim}
+
+\paragraph{29. \texttt{linearInv\_mul\_kSchild}} (line 83; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Linear inverse (left).** Under the null hypothesis:
+`(η⁻¹ - 2 H k kᵀ) * (η + 2 H k♭ k♭ᵀ) = 1`. -/
+theorem linearInv_mul_kSchild (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) :
+    linearInv η H k * kSchild η H k = 1
+\end{Verbatim}
+
+\paragraph{30. \texttt{kSchild\_det\_isUnit}} (line 89; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- Under the null hypothesis the Kerr-Schild metric is invertible. -/
+theorem kSchild_det_isUnit (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) :
+    IsUnit (kSchild η H k).det
+\end{Verbatim}
+
+\paragraph{31. \texttt{kSchild\_inv}} (line 96; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Linear inverse, stated with `Matrix.inv`.** Under the null hypothesis:
+`(η + 2 H k♭ k♭ᵀ)⁻¹ = η⁻¹ - 2 H k kᵀ`, i.e. `g^{μν} = η^{μν} - 2 H k^μ k^ν`. -/
+theorem kSchild_inv (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) :
+    (kSchild η H k)⁻¹ = η⁻¹ - (2 * H) • vecMulVec k k
+\end{Verbatim}
+
+\paragraph{32. \texttt{trace\_vecMulVec\_field}} (line 102; explicit hypotheses: none)
+\begin{Verbatim}
+omit [DecidableEq n] in
+theorem trace_vecMulVec_field (u v : n → F) : (vecMulVec u v).trace = u ⬝ᵥ v
+\end{Verbatim}
+
+\paragraph{33. \texttt{kSchild\_mul\_linearInv\_iff}} (line 107; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{h2}, \texttt{hH})
+\begin{Verbatim}
+/-- **The null hypothesis is necessary.** For `H ≠ 0` (and `2 ≠ 0` in `F`), the formula
+`η⁻¹ - 2 H k kᵀ` is a right inverse of `g` if and only if `η(k,k) = 0`. -/
+theorem kSchild_mul_linearInv_iff (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (h2 : (2 : F) ≠ 0) (hH : H ≠ 0) :
+    kSchild η H k * linearInv η H k = 1 ↔ IsNull η k
+\end{Verbatim}
+
+\paragraph{34. \texttt{raise\_kSchild\_lower}} (line 131; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Index raising agrees: `g⁻¹ k♭ = k`.** With `k_μ = (η k)_μ` and the null hypothesis,
+raising the covector `k♭` with the Kerr-Schild inverse gives back the SAME vector `k^μ`
+that raising it with `η⁻¹` gives. -/
+theorem raise_kSchild_lower (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) :
+    raise (kSchild η H k) (lower η k) = k
+\end{Verbatim}
+
+\paragraph{35. \texttt{raise\_lower}} (line 143; explicit hypotheses: \texttt{hdet})
+\begin{Verbatim}
+/-- The same statement for `η`: `η⁻¹ k♭ = k`. -/
+theorem raise_lower (η : Matrix n n F) (hdet : IsUnit η.det) (v : n → F) :
+    raise η (lower η v) = v
+\end{Verbatim}
+
+\subsection*{\texttt{KerrSchild/Determinant.lean}}
+\paragraph{11. \texttt{det\_kSchild\_general}} (line 28; explicit hypotheses: \texttt{hdet})
+\begin{Verbatim}
+/-- **Determinant, no nullness assumed:** `det g = det η · (1 + 2 H η(k,k))`. -/
+theorem det_kSchild_general (η : Matrix n n F) (H : F) (k : n → F) (hdet : IsUnit η.det) :
+    (kSchild η H k).det = η.det * (1 + 2 * H * form η k k)
+\end{Verbatim}
+
+\paragraph{12. \texttt{det\_kSchild}} (line 57; explicit hypotheses: \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **`det g = det η`.** Under the null hypothesis `η(k,k) = 0`, the Kerr-Schild metric has the
+same determinant as the background metric. -/
+theorem det_kSchild (η : Matrix n n F) (H : F) (k : n → F) (hdet : IsUnit η.det)
+    (hk : IsNull η k) : (kSchild η H k).det = η.det
+\end{Verbatim}
+
+\subsection*{\texttt{KerrSchild/Index.lean}}
+\paragraph{13. \texttt{lower\_raise}} (line 28; explicit hypotheses: \texttt{hdet})
+\begin{Verbatim}
+/-- Lowering is the left inverse of raising: `η (η⁻¹ w) = w`. -/
+theorem lower_raise (η : Matrix n n F) (hdet : IsUnit η.det) (w : n → F) :
+    lower η (raise η w) = w
+\end{Verbatim}
+
+\paragraph{14. \texttt{lower\_dotProduct}} (line 35; explicit hypotheses: \texttt{hη})
+\begin{Verbatim}
+omit [DecidableEq n] in
+/-- For a symmetric metric, `v_μ w^μ = η(v,w)`: lowering an index moves across the pairing. -/
+theorem lower_dotProduct (η : Matrix n n F) (hη : η.IsSymm) (v w : n → F) :
+    lower η v ⬝ᵥ w = form η v w
+\end{Verbatim}
+
+\paragraph{15. \texttt{form\_comm}} (line 42; explicit hypotheses: \texttt{hη})
+\begin{Verbatim}
+omit [DecidableEq n] in
+/-- A symmetric metric gives a symmetric bilinear form. -/
+theorem form_comm (η : Matrix n n F) (hη : η.IsSymm) (v w : n → F) :
+    form η v w = form η w v
+\end{Verbatim}
+
+\paragraph{16. \texttt{form\_kSchild}} (line 50; explicit hypotheses: none)
+\begin{Verbatim}
+omit [DecidableEq n] in
+/-- **The bilinear form of `g`:** `g(v,w) = η(v,w) + 2 H (k♭·v)(k♭·w)`, that is
+`g_{μν} v^μ w^ν = η_{μν} v^μ w^ν + 2 H (k_μ v^μ)(k_ν w^ν)`. -/
+theorem form_kSchild (η : Matrix n n F) (H : F) (k v w : n → F) :
+    form (kSchild η H k) v w = form η v w + 2 * H * ((lower η k ⬝ᵥ v) * (lower η k ⬝ᵥ w))
+\end{Verbatim}
+
+\paragraph{17. \texttt{lower\_kSchild\_self}} (line 60; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+omit [DecidableEq n] in
+/-- **Lowering `k` with `g` or with `η` gives the same covector** (under nullness):
+`g_{μν} k^ν = η_{μν} k^ν = k_μ`. -/
+theorem lower_kSchild_self (η : Matrix n n F) (H : F) (k : n → F) (hk : IsNull η k) :
+    lower (kSchild η H k) k = lower η k
+\end{Verbatim}
+
+\paragraph{18. \texttt{raise\_lower\_kSchild}} (line 66; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Raising `k♭` with `g⁻¹` returns `k`**, with `k♭ = g k` the covector obtained by lowering
+`k` with `g` itself: `g⁻¹ (g k) = k`. -/
+theorem raise_lower_kSchild (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) (v : n → F) :
+    raise (kSchild η H k) (lower (kSchild η H k) v) = v
+\end{Verbatim}
+
+\paragraph{19. \texttt{lower\_raise\_kSchild}} (line 72; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- Lowering with `g` undoes raising with `g⁻¹`: `g (g⁻¹ w) = w`. -/
+theorem lower_raise_kSchild (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) (w : n → F) :
+    lower (kSchild η H k) (raise (kSchild η H k) w) = w
+\end{Verbatim}
+
+\paragraph{20. \texttt{raise\_kSchild}} (line 78; explicit hypotheses: \texttt{hη}, \texttt{hdet}, \texttt{hk})
+\begin{Verbatim}
+/-- **Raising an arbitrary covector with `g⁻¹`:** `g^{μν} α_ν = η^{μν} α_ν - 2 H k^μ (k^ν α_ν)`. -/
+theorem raise_kSchild (η : Matrix n n F) (H : F) (k : n → F)
+    (hη : η.IsSymm) (hdet : IsUnit η.det) (hk : IsNull η k) (α : n → F) :
+    raise (kSchild η H k) α = raise η α - (2 * H * (k ⬝ᵥ α)) • k
+\end{Verbatim}
+
+\paragraph{21. \texttt{form\_linearInv\_aux}} (line 88; explicit hypotheses: none)
+\begin{Verbatim}
+omit [DecidableEq n] in
+/-- **The bilinear form of the inverse metric on covectors**, with `linearInv = η⁻¹ - 2 H k kᵀ`:
+`g^{μν} β_μ α_ν = η^{μν} β_μ α_ν - 2 H (k^μ β_μ)(k^ν α_ν)`. -/
+theorem form_linearInv_aux (M : Matrix n n F) (H : F) (k β α : n → F) :
+    form (M - (2 * H) • vecMulVec k k) β α = form M β α - 2 * H * ((k ⬝ᵥ β) * (k ⬝ᵥ α))
+\end{Verbatim}
+
+\paragraph{22. \texttt{form\_linearInv}} (line 97; explicit hypotheses: none)
+\begin{Verbatim}
+/-- The inverse metric on covectors, in terms of the background: for `g⁻¹ = η⁻¹ - 2 H k kᵀ`. -/
+theorem form_linearInv (η : Matrix n n F) (H : F) (k β α : n → F) :
+    form (linearInv η H k) β α = form η⁻¹ β α - 2 * H * ((k ⬝ᵥ β) * (k ⬝ᵥ α))
+\end{Verbatim}
+
+\subsection*{\texttt{KerrSchild/Minkowski.lean}}
+\paragraph{36. \texttt{minkowski\_isSymm}} (line 28; explicit hypotheses: none)
+\begin{Verbatim}
+/-- The Minkowski metric is symmetric. -/
+theorem minkowski_isSymm : minkowski.IsSymm
+\end{Verbatim}
+
+\paragraph{37. \texttt{minkowski\_mul\_self}} (line 33; explicit hypotheses: none)
+\begin{Verbatim}
+/-- The Minkowski metric is its own inverse as a matrix: `η * η = 1`. -/
+theorem minkowski_mul_self : minkowski * minkowski = 1
+\end{Verbatim}
+
+\paragraph{38. \texttt{minkowski\_det}} (line 43; explicit hypotheses: none)
+\begin{Verbatim}
+/-- `det η = -1`. -/
+theorem minkowski_det : minkowski.det = -1
+\end{Verbatim}
+
+\paragraph{39. \texttt{minkowski\_det\_isUnit}} (line 49; explicit hypotheses: none)
+\begin{Verbatim}
+/-- `det η` is a unit. -/
+theorem minkowski_det_isUnit : IsUnit minkowski.det
+\end{Verbatim}
+
+\paragraph{40. \texttt{minkowski\_inv}} (line 54; explicit hypotheses: none)
+\begin{Verbatim}
+/-- `η⁻¹ = η`, stated with `Matrix.inv`. -/
+theorem minkowski_inv : minkowski⁻¹ = minkowski
+\end{Verbatim}
+
+\paragraph{41. \texttt{minkowski\_form}} (line 58; explicit hypotheses: none)
+\begin{Verbatim}
+/-- The explicit quadratic form: `η(v,w) = -v₀w₀ + v₁w₁ + v₂w₂ + v₃w₃`. -/
+theorem minkowski_form (v w : Fin 4 → ℝ) :
+    form minkowski v w = -(v 0 * w 0) + v 1 * w 1 + v 2 * w 2 + v 3 * w 3
+\end{Verbatim}
+
+\paragraph{42. \texttt{minkowski\_isNull\_iff}} (line 64; explicit hypotheses: none)
+\begin{Verbatim}
+/-- Nullness for Minkowski: `-k₀² + k₁² + k₂² + k₃² = 0`. -/
+theorem minkowski_isNull_iff (k : Fin 4 → ℝ) :
+    IsNull minkowski k ↔ k 1 ^ 2 + k 2 ^ 2 + k 3 ^ 2 = k 0 ^ 2
+\end{Verbatim}
+
+\paragraph{43. \texttt{nullExample\_isNull}} (line 74; explicit hypotheses: none)
+\begin{Verbatim}
+/-- `(1, 1, 0, 0)` is `η`-null for the Minkowski metric. -/
+theorem nullExample_isNull : IsNull minkowski nullExample
+\end{Verbatim}
+
+\paragraph{44. \texttt{minkowski\_double\_null}} (line 80; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- **Minkowski, double-null.** For every `H` and every Minkowski-null `k`:
+`g(k,k) = η(k,k) = 0`. -/
+theorem minkowski_double_null (H : ℝ) (k : Fin 4 → ℝ) (hk : IsNull minkowski k) :
+    form (kSchild minkowski H k) k k = form minkowski k k ∧ form minkowski k k = 0
+\end{Verbatim}
+
+\paragraph{45. \texttt{minkowski\_kSchild\_inv}} (line 85; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- **Minkowski, linear inverse:** `(η + 2 H k♭ k♭ᵀ)⁻¹ = η - 2 H k kᵀ` (here `η⁻¹ = η`). -/
+theorem minkowski_kSchild_inv (H : ℝ) (k : Fin 4 → ℝ) (hk : IsNull minkowski k) :
+    (kSchild minkowski H k)⁻¹ = minkowski - (2 * H) • vecMulVec k k
+\end{Verbatim}
+
+\paragraph{46. \texttt{minkowski\_kSchild\_det}} (line 90; explicit hypotheses: \texttt{hk})
+\begin{Verbatim}
+/-- **Minkowski, determinant:** `det g = det η = -1`. -/
+theorem minkowski_kSchild_det (H : ℝ) (k : Fin 4 → ℝ) (hk : IsNull minkowski k) :
+    (kSchild minkowski H k).det = -1
+\end{Verbatim}
+
+
+\end{document}
