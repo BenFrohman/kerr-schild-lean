@@ -7,8 +7,8 @@
 [![sorry](https://img.shields.io/badge/sorry-0-brightgreen)](scripts/check-banned.sh)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-a6ce39)](https://orcid.org/0009-0006-7068-3718)
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25222824-blue.svg)](https://doi.org/10.5281/zenodo.25222824)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25222824.svg)](https://doi.org/10.5281/zenodo.25222824)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25262007-blue.svg)](https://doi.org/10.5281/zenodo.25262007)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25262007.svg)](https://doi.org/10.5281/zenodo.25262007)
 [![Paper: CC BY 4.0](https://img.shields.io/badge/paper-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
 A Lean 4 + Mathlib formalization of the **algebraic** structure of the Kerr-Schild ansatz
@@ -292,9 +292,10 @@ lake env lean PrintAxioms.lean
 ## Preprint and Zenodo DOI
 
 Preprint: Benjamin Stanley Frohman, *The Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of the Double-Null Property, the Exactly Linear Inverse and det g = det eta*,
-published on Zenodo on 15 December 2026: [https://zenodo.org/records/25222824](https://zenodo.org/records/25222824).
-Version DOI (cite this, the newest version) [10.5281/zenodo.25222824](https://doi.org/10.5281/zenodo.25222824); concept DOI (all versions)
-[10.5281/zenodo.25222823](https://doi.org/10.5281/zenodo.25222823).
+version 1.0.1, published on Zenodo on 15 December 2026: [https://zenodo.org/records/25262007](https://zenodo.org/records/25262007).
+Version DOI (cite this, the newest version) [10.5281/zenodo.25262007](https://doi.org/10.5281/zenodo.25262007); concept DOI (all versions)
+[10.5281/zenodo.25222823](https://doi.org/10.5281/zenodo.25222823). The earlier v1.0 record is
+[10.5281/zenodo.25222824](https://doi.org/10.5281/zenodo.25222824).
 
 The preprint describes the verified build at commit `7a059a5`
 (`7a059a56b17c29087bf6f009ceaad83dda6cd935`), the commit the paper cites, certified by CI run [49676115423](https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49676115423)

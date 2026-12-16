@@ -20,7 +20,8 @@ Prepared with AI assistance from Grok. Benjamin Stanley Frohman is the sole auth
 If you use this work, please cite it (see CITATION.cff) together with the exact commit.
 
 Preprint: The Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of the Double-Null Property, the Exactly Linear Inverse and det g = det eta
-Zenodo DOI: 10.5281/zenodo.25222824 (published 15 December 2026, https://zenodo.org/records/25222824; concept DOI 10.5281/zenodo.25222823)
+Zenodo DOI: 10.5281/zenodo.25262007 (version 1.0.1, published 15 December 2026, https://zenodo.org/records/25262007;
+concept DOI 10.5281/zenodo.25222823; earlier v1.0 record 10.5281/zenodo.25222824)
 Preprint describes the verified build at commit 7a059a5 (7a059a56b17c29087bf6f009ceaad83dda6cd935), the commit the paper cites;
 its Lean sources are identical to those at ecde80f (ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74).
 Paper license: Creative Commons Attribution 4.0 International (CC BY 4.0).
