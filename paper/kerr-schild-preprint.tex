@@ -30,7 +30,7 @@ and $\det g=\det\eta$}
 \maketitle
 
 \begin{abstract}
-The Kerr--Schild ansatz writes a metric as $g_{\mu\nu}=\eta_{\mu\nu}+2H\,k_\mu k_\nu$ with $k_\mu=\eta_{\mu\nu}k^\nu$ and a vector $k$ that is null for the background metric $\eta$. Its algebra is classical: $k$ is then null for $g$ as well, the inverse is exactly linear, $g^{\mu\nu}=\eta^{\mu\nu}-2H\,k^\mu k^\nu$, and $\det g=\det\eta$. We present a Lean~4 formalization, built on Mathlib, of exactly this algebra, \emph{over an arbitrary field $F$ and an arbitrary finite index type}, with $\eta$ symmetric (\lean{hη : η.IsSymm}) and invertible (\lean{hdet : IsUnit η.det}) wherever a theorem needs it. Nullness of $k$ is an explicit hypothesis \lean{IsNull η k}, taken as a theorem argument and not built into any definition. The build proves, with zero \lean{sorry} and only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, 46 kernel-checked theorems. Under nullness they give the double-null property (\lean{double\_null}), the exact linear inverse (\lean{kSchild\_inv}), $\det g=\det\eta$ (\lean{det\_kSchild}), and the consistency of index raising and lowering. Without any hypothesis on $k$ they give the exact deformed identities $g(k,k)=\eta(k,k)\bigl(1+2H\eta(k,k)\bigr)$ (\lean{form\_kSchild\_self}) and $\det g=\det\eta\,\bigl(1+2H\eta(k,k)\bigr)$ (\lean{det\_kSchild\_general}). For $H\neq0$ and $2\neq0$ they prove that the linear formula is a right inverse of $g$ \emph{if and only if} $\eta(k,k)=0$ (\lean{kSchild\_mul\_linearInv\_iff}), so the null hypothesis is necessary, not merely sufficient. A concrete Minkowski instance $\eta=\operatorname{diag}(-1,1,1,1)$ over $\mathbb{R}$ is included, with $\eta^{-1}=\eta$ and $\det\eta=-1$. The development is pinned to Lean v4.22.0 and Mathlib v4.22.0 (commit \lean{79e94a0}) at repository commit \lean{ecde80f}, with a green continuous-integration run, a CI-generated axiom table and a \lean{lean4checker} kernel replay of all 7 modules. This is a formalization of a classical result; it makes no curvature, vacuum-Einstein or Taub--NUT claim.
+The Kerr--Schild ansatz writes a metric as $g_{\mu\nu}=\eta_{\mu\nu}+2H\,k_\mu k_\nu$ with $k_\mu=\eta_{\mu\nu}k^\nu$ and a vector $k$ that is null for the background metric $\eta$. Its algebra is classical: $k$ is then null for $g$ as well, the inverse is exactly linear, $g^{\mu\nu}=\eta^{\mu\nu}-2H\,k^\mu k^\nu$, and $\det g=\det\eta$. We present a Lean~4 formalization, built on Mathlib, of exactly this algebra, \emph{over an arbitrary field $F$ and an arbitrary finite index type}, with $\eta$ symmetric (\lean{hη : η.IsSymm}) and invertible (\lean{hdet : IsUnit η.det}) wherever a theorem needs it. Nullness of $k$ is an explicit hypothesis \lean{IsNull η k}, taken as a theorem argument and not built into any definition. The build proves, with zero \lean{sorry} and only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, 46 kernel-checked theorems. Under nullness they give the double-null property (\lean{double\_null}), the exact linear inverse (\lean{kSchild\_inv}), $\det g=\det\eta$ (\lean{det\_kSchild}), and the consistency of index raising and lowering. Without any hypothesis on $k$ they give the exact deformed identities $g(k,k)=\eta(k,k)\bigl(1+2H\eta(k,k)\bigr)$ (\lean{form\_kSchild\_self}) and $\det g=\det\eta\,\bigl(1+2H\eta(k,k)\bigr)$ (\lean{det\_kSchild\_general}). For $H\neq0$ and $2\neq0$ they prove that the linear formula is a right inverse of $g$ \emph{if and only if} $\eta(k,k)=0$ (\lean{kSchild\_mul\_linearInv\_iff}), so the null hypothesis is necessary, not merely sufficient. A concrete Minkowski instance $\eta=\operatorname{diag}(-1,1,1,1)$ over $\mathbb{R}$ is included, with $\eta^{-1}=\eta$ and $\det\eta=-1$. The development is pinned to Lean v4.22.0 and Mathlib v4.22.0 (commit \lean{79e94a0}) at repository commit \lean{7a059a5}, with a green continuous-integration run, a CI-generated axiom table and a \lean{lean4checker} kernel replay of all 7 modules. This is a formalization of a classical result; it makes no curvature, vacuum-Einstein or Taub--NUT claim.
 \end{abstract}
 
 \section{Introduction}
@@ -57,7 +57,7 @@ Under the hypothesis $q=0$ these give three classical facts: $g(k,k)=\eta(k,k)=0
 
 \section{The formal setting}\label{sec:setting}
 
-All declarations live in the Lean namespace \lean{KerrSchild}. Lean code below is quoted verbatim from the source files at commit \nolinkurl{ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74}, with file names and line numbers; for theorems we quote the statement (with its docstring and any \lean{omit} line) up to, but not including, the proof (\lean{:=}). The extraction was done mechanically.
+All declarations live in the Lean namespace \lean{KerrSchild}. Lean code below is quoted verbatim from the source files at commit \nolinkurl{7a059a56b17c29087bf6f009ceaad83dda6cd935}, with file names and line numbers; for theorems we quote the statement (with its docstring and any \lean{omit} line) up to, but not including, the proof (\lean{:=}). The extraction was done mechanically.
 
 Throughout, $F$ is a field, $n$ is a finite index type with dimension \lean{Fintype.card n}, \lean{η : Matrix n n F} is the background metric, \lean{H : F} a scalar and \lean{k : n → F} a vector with components $k^\mu$. The relevant \lean{variable} declarations are \lean{\{n : Type*\} [Fintype n] \{F : Type*\} [Field F]} (\lean{Defs.lean}, line~34), with \lean{[DecidableEq n]} added where a matrix inverse is used. Definitions (\lean{KerrSchild/Defs.lean}, lines 34--61):
 \begin{Verbatim}
@@ -434,7 +434,7 @@ Table~\ref{tab:hyp} lists, for each of the 46 theorems in the order of the CI ax
 
 \begingroup\scriptsize
 \begin{longtable}{@{}r l l@{}}
-\caption{Explicit hypotheses of each theorem, extracted from the source at commit \lean{ecde80f}.}\label{tab:hyp}\\
+\caption{Explicit hypotheses of each theorem, extracted from the source at commit \lean{7a059a5}.}\label{tab:hyp}\\
 \toprule
 \# & Theorem & Hypotheses \\
 \midrule
@@ -497,15 +497,15 @@ Table~\ref{tab:hyp} lists, for each of the 46 theorems in the order of the CI ax
 
 \paragraph{Pinned environment.} Toolchain \lean{leanprover/lean4:v4.22.0} (\lean{lean --version} in CI: Lean 4.22.0, commit \nolinkurl{ba2cbbf09d4978f416e0ebd1fceeebc2c4138c05}); Mathlib tag \lean{v4.22.0}, commit \nolinkurl{79e94a093aff4a60fb1b1f92d9681e407124c2ca}; \lean{lake-manifest.json} is committed (SHA-256 \nolinkurl{e7c77926283619bdc1cc20b7875fa5497060f608f38b85045e3f6c1b019a61b9}).
 
-\paragraph{Continuous integration.} The repository is \url{https://github.com/BenFrohman/kerr-schild-lean} (public, Apache-2.0). Pull request~\#1 was merged at \lean{main} commit \nolinkurl{ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74}. Two CI runs certify it:
+\paragraph{Continuous integration.} The repository is \url{https://github.com/BenFrohman/kerr-schild-lean} (public, Apache-2.0). The certified commit is \lean{main} commit \nolinkurl{7a059a56b17c29087bf6f009ceaad83dda6cd935}; its Lean library sources are identical to those at commit \lean{ecde80f}, where pull request~\#1 was merged (later commits add the Truth Gate and the paper, and update \lean{README.md}, \lean{CITATION.cff}, \lean{NOTICE} and \lean{lakefile.toml}; no file under \lean{KerrSchild/} changed). The following push runs on \lean{main} at that commit certify it:
 \begin{itemize}
-\item pull-request run \href{https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49411190777}{\lean{49411190777}} (head commit \lean{54bf2c4}, conclusion \emph{success});
-\item push run on \lean{main}, \href{https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49411992396}{\lean{49411992396}} (head commit \lean{ecde80f}, conclusion \emph{success}). Its artifact \lean{16819076790}, named \nolinkurl{lean-verification-bundle-ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74}, contains the build log, \lean{axiom-table.md}, \lean{kernel-certificate.txt} and the remaining logs.
+\item Lean CI run \href{https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49676115423}{\lean{49676115423}} (conclusion \emph{success}). Its artifact \lean{16944067217}, named \nolinkurl{lean-verification-bundle-7a059a56b17c29087bf6f009ceaad83dda6cd935}, contains the build log, \lean{axiom-table.md}, \lean{kernel-certificate.txt} and the remaining logs;
+\item Truth Gate run \href{https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49676115477}{\lean{49676115477}} and PDF run \href{https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49676115370}{\lean{49676115370}}.
 \end{itemize}
 The workflow (\lean{.github/workflows/ci.yml}):
 \begin{itemize}
 \item builds the library with \lean{lake build}, with any warning or error failing the job (the log ends with \lean{Build completed successfully.});
-\item scans all 9 \lean{.lean} files for \lean{sorry}, \lean{admit}, \lean{native\_decide}, \lean{sorryAx}, \lean{axiom}, \lean{unsafe} and \lean{partial} declarations and for the Apache-2.0 header (none found; \lean{scripts/check-banned.sh});
+\item scans all 11 \lean{.lean} files for \lean{sorry}, \lean{admit}, \lean{native\_decide}, \lean{sorryAx}, \lean{axiom}, \lean{unsafe} and \lean{partial} declarations and for the Apache-2.0 header (none found; \lean{scripts/check-banned.sh});
 \item runs \lean{VerifyAxioms.lean}, which checks that every theorem and every definition of the package depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, that no theorem has type \lean{True}, and the \emph{nullness gate}: 16 named theorems must each carry an explicit \lean{IsNull η k} hypothesis among their binders. Its final line is \lean{[PASS] all targets: standard axioms only (46 theorems, 8 definitions/structures); no theorem has type True; 16 theorems carry an explicit IsNull hypothesis};
 \item runs the built-in \lean{\#print axioms} on all 46 theorems (\lean{PrintAxioms.lean}) and cross-checks, with \lean{scripts/axiom\_table.py}, that the theorem set is identical in the sources, in \lean{PrintAxioms} and in \lean{VerifyAxioms}, with identical axiom sets: \lean{[PASS] \#print axioms cross-check: 46 theorems, identical sets in sources, PrintAxioms and VerifyAxioms, identical axiom sets, standard axioms only, no sorryAx};
 \item replays all 7 modules (\lean{KerrSchild.Defs}, \lean{Basic}, \lean{Inverse}, \lean{Determinant}, \lean{Index}, \lean{Minkowski}, and the root \lean{KerrSchild}) through the Lean kernel with \lean{lean4checker} at tag \lean{v4.22.0} (commit \nolinkurl{0531c5e62c6bbc21af6c8b4adc2a16d201bf8b65}); the log ends with \lean{[PASS] kernel replay: 7 modules}.
@@ -513,11 +513,11 @@ The workflow (\lean{.github/workflows/ci.yml}):
 
 \paragraph{Theorem count.} The count 46 is the same in four independent places: the number of \lean{theorem} declarations in the sources (10 in \lean{Basic.lean}, 2 in \lean{Determinant.lean}, 10 in \lean{Index.lean}, 13 in \lean{Inverse.lean}, 11 in \lean{Minkowski.lean}, none in \lean{Defs.lean}); the 46 \lean{\#print axioms} directives of \lean{PrintAxioms.lean}; the 46 \lean{[PASS] ... (theorem)} lines of \lean{VerifyAxioms}; and the 46 rows of the CI axiom table below. The 8 definitions are \lean{IsNull}, \lean{form}, \lean{kSchild}, \lean{linearInv}, \lean{lower}, \lean{minkowski}, \lean{nullExample} and \lean{raise}.
 
-\paragraph{Axiom table.} Table~\ref{tab:axioms} reproduces the theorem section of \lean{axiom-table.md} from artifact \lean{16819076790}. The table was generated by CI and is transcribed here mechanically, not retyped (SHA-256 of the file: \nolinkurl{db92af8b5019c439eb848dbbf9d36ba2361ab141adbd59c0bc8104887a85d011}). The artifact's \lean{kernel-certificate.txt} has SHA-256 \nolinkurl{de2f061a7db5cefcb44cb0c1e75ddb7f4e487e7029f85f5949ada32004a2e907}. Every theorem depends on exactly \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}; none depends on \lean{sorryAx} or on any further axiom.
+\paragraph{Axiom table.} Table~\ref{tab:axioms} reproduces the theorem section of \lean{axiom-table.md} from artifact \lean{16944067217}. The table was generated by CI and is transcribed here mechanically, not retyped (SHA-256 of the file: \nolinkurl{db92af8b5019c439eb848dbbf9d36ba2361ab141adbd59c0bc8104887a85d011}). The artifact's \lean{kernel-certificate.txt} has SHA-256 \nolinkurl{98e7e1829a2b28a45ca6cdeca309319815330176f48e0775ac50306bb621c618}. Every theorem depends on exactly \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}; none depends on \lean{sorryAx} or on any further axiom.
 
 \begingroup\scriptsize
 \begin{longtable}{@{}r l l l@{}}
-\caption{CI-generated \lean{\#print axioms} table: run \lean{49411992396}, artifact \lean{16819076790}.}\label{tab:axioms}\\
+\caption{CI-generated \lean{\#print axioms} table: run \lean{49676115423}, artifact \lean{16944067217}.}\label{tab:axioms}\\
 \toprule
 \# & Theorem & File & \texttt{\#print axioms} \\
 \midrule
@@ -597,7 +597,7 @@ With \lean{elan}, \lean{git} and \lean{python3} installed, the following command
 \begin{Verbatim}
 git clone https://github.com/BenFrohman/kerr-schild-lean.git
 cd kerr-schild-lean
-git checkout ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74
+git checkout 7a059a56b17c29087bf6f009ceaad83dda6cd935
 elan toolchain install "$(cat lean-toolchain)"     # leanprover/lean4:v4.22.0
 lake exe cache get
 lake build
@@ -617,10 +617,10 @@ done
 \end{Verbatim}
 The CI evidence can be inspected with the GitHub CLI:
 \begin{Verbatim}
-gh run view 49411992396 -R BenFrohman/kerr-schild-lean
-gh run view 49411190777 -R BenFrohman/kerr-schild-lean
-gh run download 49411992396 -R BenFrohman/kerr-schild-lean \
-  -n lean-verification-bundle-ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74
+gh run view 49676115423 -R BenFrohman/kerr-schild-lean
+gh run view 49676115477 -R BenFrohman/kerr-schild-lean
+gh run download 49676115423 -R BenFrohman/kerr-schild-lean \
+  -n lean-verification-bundle-7a059a56b17c29087bf6f009ceaad83dda6cd935
 \end{Verbatim}
 Archived record: \href{https://doi.org/\zenodoDOI}{doi:\zenodoDOI}.
 
@@ -654,7 +654,7 @@ Grok AI assisted with scaffolding and collaboration on the Lean development and 
 
 \appendix
 \section{All 46 certified theorem statements}\label{app:all}
-Statements are extracted mechanically from the source at commit \lean{ecde80f}, up to but not including the proof, grouped by file in the order of the CI axiom table. Line numbers refer to the source file.
+Statements are extracted mechanically from the source at commit \lean{7a059a5}, up to but not including the proof, grouped by file in the order of the CI axiom table. Line numbers refer to the source file.
 \subsection*{\texttt{KerrSchild/Basic.lean}}
 \paragraph{1. \texttt{vecMulVec\_mulVec\_field}} (line 28; explicit hypotheses: none)
 \begin{Verbatim}
