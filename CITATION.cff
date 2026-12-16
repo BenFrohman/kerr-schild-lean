@@ -31,11 +31,14 @@ abstract: >-
   Grok; Benjamin Stanley Frohman is the sole author.
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25222824"
-    description: "Zenodo version DOI of this published version (record 25222824, 15 December 2026); it describes the verified build at commit 7a059a5 (7a059a56b17c29087bf6f009ceaad83dda6cd935), the commit the paper cites, whose Lean sources are identical to those at ecde80f (ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74)"
+    value: "10.5281/zenodo.25262007"
+    description: "Zenodo version DOI of this published version (v1.0.1, record 25262007, 15 December 2026); it describes the verified build at commit 7a059a5 (7a059a56b17c29087bf6f009ceaad83dda6cd935), the commit the paper cites, whose Lean sources are identical to those at ecde80f (ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74)"
   - type: doi
     value: "10.5281/zenodo.25222823"
     description: "Zenodo concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25222824"
+    description: "Zenodo version DOI of the earlier v1.0 record (25222824)"
 preferred-citation:
   type: article
   title: "The Kerr-Schild Ansatz over an Arbitrary Field: A Kernel-Certified Lean 4 Formalization of the Double-Null Property, the Exactly Linear Inverse and det g = det eta"
@@ -45,6 +48,6 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0006-7068-3718"
       affiliation: "Independent Researcher, Texas, United States"
   year: 2026
-  doi: "10.5281/zenodo.25222824"
-  url: "https://doi.org/10.5281/zenodo.25222824"
-  notes: "Preprint, published on Zenodo on 15 December 2026 (record https://zenodo.org/records/25222824; concept DOI 10.5281/zenodo.25222823). It cites the verified build at commit 7a059a5 (7a059a56b17c29087bf6f009ceaad83dda6cd935), whose Lean sources are identical to those at ecde80f (ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74). Paper licensed under CC BY 4.0."
+  doi: "10.5281/zenodo.25262007"
+  url: "https://doi.org/10.5281/zenodo.25262007"
+  notes: "Preprint, version 1.0.1, published on Zenodo on 15 December 2026 (record https://zenodo.org/records/25262007; concept DOI 10.5281/zenodo.25222823; earlier v1.0 record 10.5281/zenodo.25222824). It cites the verified build at commit 7a059a5 (7a059a56b17c29087bf6f009ceaad83dda6cd935), whose Lean sources are identical to those at ecde80f (ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74). Paper licensed under CC BY 4.0."
