@@ -36,7 +36,7 @@ open Matrix
 
 /-- With no hypothesis at all: g k = (1 + 2 H q) (eta k), where q = k^T eta k.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "For every `k` (no nullness assumed): `g k = (1 + 2 H η(k,k)) η k`." -/
 def paper_claim_mulVec_self : Prop :=
   ∀ (n : Type) [Fintype n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -44,7 +44,7 @@ def paper_claim_mulVec_self : Prop :=
 
 /-- With no hypothesis at all: g(k,k) = q (1 + 2 H q).
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "For every `k` (no nullness assumed): `g(k,k) = η(k,k) (1 + 2 H η(k,k))`." -/
 def paper_claim_form_self : Prop :=
   ∀ (n : Type) [Fintype n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -52,7 +52,7 @@ def paper_claim_form_self : Prop :=
 
 /-- Determinant without a nullness hypothesis: det g = det eta (1 + 2 H q), for eta with unit determinant.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**Determinant, no nullness assumed:** `det g = det η · (1 + 2 H η(k,k))`." -/
 def paper_claim_det_general : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -60,7 +60,7 @@ def paper_claim_det_general : Prop :=
 
 /-- Exact product with the candidate inverse, no nullness: g (eta^-1 - 2 H k k^T) = 1 - 4 H^2 q kflat k^T.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "that is, $g\,(\eta^{-1}-2H\,kk^\top)=\mathbf 1-4H^2q\,k^\flat k^\top$." -/
 def paper_claim_mul_linearInv_general : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -69,7 +69,7 @@ def paper_claim_mul_linearInv_general : Prop :=
 
 /-- g is symmetric whenever eta is.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "The perturbation is symmetric when `η` is: `gᵀ = g`." -/
 def paper_claim_isSymm : Prop :=
   ∀ (n : Type) [Fintype n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -77,7 +77,7 @@ def paper_claim_isSymm : Prop :=
 
 /-- If k is eta-null then k is g-null.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**Double-null (part 1).** If `k` is `η`-null, then `k` is `g`-null:" -/
 def paper_claim_isNull : Prop :=
   ∀ (n : Type) [Fintype n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -85,7 +85,7 @@ def paper_claim_isNull : Prop :=
 
 /-- Double-null property: g(k,k) = eta(k,k) = 0 when k is eta-null.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**Double-null (part 2).** If `k` is `η`-null, then `g(k,k) = η(k,k)`, and both vanish:" -/
 def paper_claim_double_null : Prop :=
   ∀ (n : Type) [Fintype n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -93,7 +93,7 @@ def paper_claim_double_null : Prop :=
 
 /-- If k is eta-null then g k = eta k.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "Under `η`-nullness, `g k = η k`: lowering `k` with `g` gives the same covector as with `η`." -/
 def paper_claim_mulVec_self_of_null : Prop :=
   ∀ (n : Type) [Fintype n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -101,7 +101,7 @@ def paper_claim_mulVec_self_of_null : Prop :=
 
 /-- Right inverse: g (eta^-1 - 2 H k k^T) = 1 under nullness.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**Linear inverse (right).** Under the null hypothesis `η(k,k) = 0`:" -/
 def paper_claim_mul_linearInv : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -110,7 +110,7 @@ def paper_claim_mul_linearInv : Prop :=
 
 /-- Left inverse: (eta^-1 - 2 H k k^T) g = 1 under nullness.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**Linear inverse (left).** Under the null hypothesis:" -/
 def paper_claim_linearInv_mul : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -119,7 +119,7 @@ def paper_claim_linearInv_mul : Prop :=
 
 /-- The inverse of g is exactly eta^-1 - 2 H k k^T under nullness.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**Linear inverse, stated with `Matrix.inv`.** Under the null hypothesis:" -/
 def paper_claim_inv_exact : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -128,7 +128,7 @@ def paper_claim_inv_exact : Prop :=
 
 /-- det g = det eta when k is eta-null.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**`det g = det η`.** Under the null hypothesis `η(k,k) = 0`, the Kerr-Schild metric has the" -/
 def paper_claim_det_null : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -136,7 +136,7 @@ def paper_claim_det_null : Prop :=
 
 /-- Nullness is necessary for the linear inverse (when 2 is nonzero and H is nonzero).
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**The null hypothesis is necessary.** For `H ≠ 0` (and `2 ≠ 0` in `F`), the formula" -/
 def paper_claim_necessity : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -145,7 +145,7 @@ def paper_claim_necessity : Prop :=
 
 /-- Raising an index with g: g^-1 alpha = eta^-1 alpha - 2 H (k . alpha) k.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**Raising an arbitrary covector with `g⁻¹`:** `g^{μν} α_ν = η^{μν} α_ν - 2 H k^μ (k^ν α_ν)`." -/
 def paper_claim_raise_kSchild : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -154,7 +154,7 @@ def paper_claim_raise_kSchild : Prop :=
 
 /-- Raising the covector kflat with g^-1 gives back k.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**Index raising agrees: `g⁻¹ k♭ = k`.** With `k_μ = (η k)_μ` and the null hypothesis," -/
 def paper_claim_raise_kSchild_lower : Prop :=
   ∀ (n : Type) [Fintype n] [DecidableEq n] (F : Type) [Field F] (η : Matrix n n F) (H : F) (k : n → F),
@@ -163,7 +163,7 @@ def paper_claim_raise_kSchild_lower : Prop :=
 
 /-- Minkowski instance: g^-1 = eta_M - 2 H k k^T for eta_M-null k (eta_M is its own inverse).
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**Minkowski, linear inverse:** `(η + 2 H k♭ k♭ᵀ)⁻¹ = η - 2 H k kᵀ` (here `η⁻¹ = η`)." -/
 def paper_claim_mink_inv : Prop :=
   ∀ (H : ℝ) (k : Fin 4 → ℝ),
@@ -173,7 +173,7 @@ def paper_claim_mink_inv : Prop :=
 
 /-- Minkowski instance: det g = -1 for eta_M-null k.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "**Minkowski, determinant:** `det g = det η = -1`." -/
 def paper_claim_mink_det : Prop :=
   ∀ (H : ℝ) (k : Fin 4 → ℝ),
@@ -182,7 +182,7 @@ def paper_claim_mink_det : Prop :=
 
 /-- Minkowski null vectors: k is eta_M-null exactly when k1^2 + k2^2 + k3^2 = k0^2.
 @paper: paper/kerr-schild-preprint.tex
-@sha256: 23e9602f9c4bb6e752b4ff6c68dcb52962f878c6ad075998a31215f810b606df
+@sha256: d8e5e99d54bde03a8e38673d95e08382c782d4ae7e372edf4af5ab79ab927329
 @quote: "Nullness for Minkowski: `-k₀² + k₁² + k₂² + k₃² = 0`." -/
 def paper_claim_mink_null : Prop :=
   ∀ k : Fin 4 → ℝ,
