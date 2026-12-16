@@ -296,9 +296,10 @@ published on Zenodo on 15 December 2026: [https://zenodo.org/records/25222824](h
 Version DOI (cite this, the newest version) [10.5281/zenodo.25222824](https://doi.org/10.5281/zenodo.25222824); concept DOI (all versions)
 [10.5281/zenodo.25222823](https://doi.org/10.5281/zenodo.25222823).
 
-The preprint describes the verified build at commit `ecde80f`
-(`ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74`), certified by CI run [49411992396](https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49411992396)
-(artifact `16819076790`), with 46 kernel-checked theorems, standard axioms only and 0 sorry.
+The preprint describes the verified build at commit `7a059a5`
+(`7a059a56b17c29087bf6f009ceaad83dda6cd935`), the commit the paper cites, certified by CI run [49676115423](https://github.com/BenFrohman/kerr-schild-lean/actions/runs/49676115423)
+(artifact `16944067217`), with 46 kernel-checked theorems, standard axioms only and 0 sorry.
+Its Lean sources are identical to those at `ecde80f` (`ecde80fc43fdefe39dde3154b2e9d8fdf22c5f74`).
 Later commits that change only documentation do not change that verified build.
 
 Paper license: CC BY 4.0. Code license: Apache-2.0 (`LICENSE`, `NOTICE`).
